@@ -5,7 +5,7 @@
 // Game logic runs in a small logical space (LW x 180); v0.8 renders it into an HD (4x) pixel buffer (960x576 for a 240x144 room) so sprites/tiles get
 // four times the pixel density of the logical view, then scales that up nearest-neighbour onto the screen canvas. Holder cosmetics / wallet code: none (see design doc, "Later").
 // =====================================================================================================
-const VERSION='0.10.14';
+const VERSION='0.10.15';
 const LH=180,TILE=16,RW=15,RH=9,RPW=RW*TILE,RPH=RH*TILE; // room = 15x9 tiles incl. walls (13x7 floor)
 let LW=320,ROOMX=40,ROOMY=32;
 const cv=document.getElementById('c'),cx=cv.getContext('2d');
@@ -792,7 +792,7 @@ const UPGRADES={
 const RELIC_SHOP=['halo','goathorn','insider','coin','hero_pyrite'];
 const QUIPS=['TRUST EVERYONE. BE MEAN.','TRUST NO ONE, BE NICE.','IN COTY WE TRUSTY','ITS PRONOUNCED CO-TEE.','1 LIKE = 1 LIKE','THEY DONT CALL ME MR. TOASTY FOR NOTHING.',
  'LIKE, SUBSCRIBE AND RETWEET.','ULTRA DELUXE PREMIUM SUPER HEAVY EDITION','#ITIA: I THINK ITS ART','EVERYONE HAS SECRETS.','GOODNIGHTMORNINGTWITTER'];
-const DEATH_LINES=['OUT OF AIR, OUT OF TIME.','THERE IS NO ESCAPE.','NEVER BET AGAISNT ME,','IM ALWAYS THE SCAPE GOAT.','GOODNIGHTMORNINGTWITTER','IM LOSING MY HEAD OVER HERE.'];
+const DEATH_LINES=['OUT OF AIR, OUT OF TIME.','THERE IS NO ESCAPE.','NEVER BET AGAINST ME,','IM ALWAYS THE SCAPE GOAT.','GOODNIGHTMORNINGTWITTER','IM LOSING MY HEAD OVER HERE.'];
 const CLEAR_LINES=['#ITIA','THIS IS ART!','BAG SECURED.','FACTS.'];
 
 // ---- v0.3 data: 4 floors, new items/relics/boss unlocks, perks ("glitches"), weapons, props, skins, challenges, lore ----
@@ -2277,7 +2277,7 @@ function mkShot(a,mul,golden,col){const run=GS.run,P=run.P;const sp=P.shotSpd;ru
 function hurtPlayer(n=1,src){const run=GS.run,P=run.P;if(P.inv>0||P.god||run.over||rolling(P))return;if(P.shield>0){P.shield--;P.inv=45;SFX.hit();floatText(P.x,P.y-10,'BLOCKED','#ffd400');burst(P.x,P.y,'#ffd400',10);return}
  P.hp-=n;P.inv=75;SFX.hurt();shake(8);hitstop(5);GS.ca=10;GS.glitch=Math.max(GS.glitch,8);burst(P.x,P.y,'#ff2045',12);
  if(P.goat)for(let i=0;i<P.goat;i++)mkShot(i*TAU/P.goat,.8,false,'#c8862a');
- if(P.hp<=0){if(P.revive>0){P.revive--;P.hp=2;P.inv=120;banner('CHALLENGE COIN!','NEVER BET AGAISNT ME,','#ffd400');SFX.item();return}playerDie()}}
+ if(P.hp<=0){if(P.revive>0){P.revive--;P.hp=2;P.inv=120;banner('CHALLENGE COIN!','NEVER BET AGAINST ME,','#ffd400');SFX.item();return}playerDie()}}
 function playerDie(){const run=GS.run;run.over=true;SFX.tapestop();stopSong();GS.glitch=40;GS.ca=20;SAVE.stats.deaths++;
  const bank=Math.floor(run.P.gold*.75*chalMul(run));run._bank=bank;run.endT=78}
 const chalMul=run=>1+run.chal.reduce((a,c)=>a+CHALLENGES[c].bonus,0);
@@ -3036,7 +3036,7 @@ function fallPlayer(P,force){const run=GS.run;if(!run||!P||P.fallT>0)return fals
  P.roll=null;P.fallT=36;V5().falls++;const dest=(P.safeX!=null&&!pitAt(P.safeX,P.safeY))?[P.safeX,P.safeY]:nearestFloor(P.x,P.y);
  P._fallFrom=[P.x,P.y];P._fallTo=dest;P.vx=P.vy=0;SFX.pit();shake(6);hitstop(3);
  if(!P.god&&!P.hover){const _r=P.roll;P.inv=0; // fall even mid-roll (already cancelled)
-  if(P.shield>0){P.shield--;P.inv=50;floatText(P.x,P.y-10,'BLOCKED','#ffd400')}else{P.hp=Math.max(0,P.hp-1);P.inv=55;SFX.hurt();burst(P.x,P.y,'#ff2045',10);if(P.hp<=0){if(P.revive>0){P.revive--;P.hp=2;P.inv=120;banner('CHALLENGE COIN!','NEVER BET AGAISNT ME,','#ffd400')}else playerDie()}}}
+  if(P.shield>0){P.shield--;P.inv=50;floatText(P.x,P.y-10,'BLOCKED','#ffd400')}else{P.hp=Math.max(0,P.hp-1);P.inv=55;SFX.hurt();burst(P.x,P.y,'#ff2045',10);if(P.hp<=0){if(P.revive>0){P.revive--;P.hp=2;P.inv=120;banner('CHALLENGE COIN!','NEVER BET AGAINST ME,','#ffd400')}else playerDie()}}}
  else P.inv=Math.max(P.inv,20);
  floatText(dest[0],dest[1]-14,'WHOOPS','#ff2bd6');return true}
 function pitKillEnemy(e){if(!e||e.dead||e.fly||e.mini&&MINIS[e.mini]&&MINIS[e.mini].fly)return;floatText(e.x,e.y-12,'YEET','#ff2bd6');burst(e.x,e.y,'#7a2cff',14,2);SFX.pit();killEnemy(e)}
@@ -3449,7 +3449,8 @@ function v7TickChallenge(R){const run=GS.run;if(!R||R.kind!='challenge'||R.clear
  if(R.wave>=(R.waves||3)&&!run.ents.some(e=>!e.dead)&&!R._rew){R._rew=1;const id=FX.pick(BASE_POOL);run.picks.push({t:'item',id,x:(R.center[0]+1)*TILE+8,y:(R.center[1]+1)*TILE+8,ped:1});run.picks.push({t:'chest',lock:0,x:(R.center[0]+1)*TILE+24,y:(R.center[1]+1)*TILE+8})}}
 function v7SpawnWave(R,n){const pack=['glitchling','nugget','slop','watcher','ragetoaster','burntend','staticskull'];const c=2+n;const S=Rsz(R);
  for(let i=0;i<c;i++){const x=2+(((i*5+3)%Math.max(2,S.gw-4))),y=2+(((i*3+1)%Math.max(2,S.gh-4)));
-  if(v7MissingTile(R,x,y)||v7PitVal(R,x,y))continue;spawnEnemy(pack[i%pack.length],(x+1)*TILE+8,(y+1)*TILE+8,n>=3&&i==0)}}
+  let ox=x,oy=y;if(solidAt(x+1,y+1,false)){const alt=[[1,0],[-1,0],[0,1],[0,-1]].find(([a,b])=>!solidAt(x+a+1,y+b+1,false)&&!v7MissingTile(R,x+a,y+b));if(!alt)continue;ox=x+alt[0];oy=y+alt[1]}// v0.10.15: never spawn a wave enemy inside a rock/prop cell
+  if(v7MissingTile(R,ox,oy)||v7PitVal(R,ox,oy))continue;spawnEnemy(pack[i%pack.length],(ox+1)*TILE+8,(oy+1)*TILE+8,n>=3&&i==0)}}
 {const _upk=updatePicks;updatePicks=function(){const run=GS.run,P=run&&run.P;if(P&&run){for(const p of run.picks){if(p.dead||p.cool>0)continue;const d=Math.hypot(P.x-p.x,P.y-p.y);if(d>(p.ped?10:8))continue;
   if(p.t=='key'){P.keys=(P.keys||0)+(p.v||1);SFX.coin();p.dead=true;floatText(p.x,p.y-8,'+KEY','#ffd400')}
   else if(p.t=='bomb'&&p.t){P.bombs=(P.bombs||0)+(p.v||1);SFX.coin();p.dead=true;floatText(p.x,p.y-8,'+BOMB','#ff8a00')}
@@ -4766,7 +4767,8 @@ function layoutButtons(){const[ax,ay]=idlePos('r'),s=SAVE.set.lefty?1:-1,rb=$('t
  const big=Math.min(64,Math.max(52,CW*.06)),sm=Math.max(44,big*.78|0);
  rb.style.width=rb.style.height=big+'px';bb.style.width=bb.style.height=sm+'px';
  const place=(el,x,y)=>{el.style.left=(x-el.offsetWidth/2)+'px';el.style.top=(y-el.offsetHeight/2)+'px'};
- const ry=ay-JR-big*.75;place(rb,ax,ry);place(bb,ax+s*Math.max(big*.95,48),ry-Math.max(big*.9,56));
+ const ry=ay-JR-big*.75;place(rb,ax,ry-10);// v0.10.15: lift ROLL only (not BLANK/BOMB) so it clears the AIM + FIRE stick label
+ place(bb,ax+s*Math.max(big*.95,48),ry-Math.max(big*.9,56));
  const b=GS.run&&GS.run.P;bb.textContent='BLANK'+(b?' '+b.blanks:'');bb.classList.toggle('dim',!!b&&b.blanks<=0);rb.classList.toggle('dim',!!b&&b.rollCd>0)}
 function layoutSticks(){for(const side of['l','r']){const s=TOUCH[side],el=$('j'+side);const[x,y]=s.on?[s.ox,s.oy]:idlePos(side);el.style.left=x+'px';el.style.top=y+'px';el.classList.toggle('on',s.on);el.style.opacity=s.on?1:.5;
  const k=el.firstElementChild;k.style.transform=`translate(${s.vx*JR}px,${s.vy*JR}px)`}layoutButtons()}
