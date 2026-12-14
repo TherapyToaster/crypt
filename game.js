@@ -5,7 +5,7 @@
 // Game logic runs in a small logical space (LW x 180); v0.8 renders it into an HD (4x) pixel buffer (960x576 for a 240x144 room) so sprites/tiles get
 // four times the pixel density of the logical view, then scales that up nearest-neighbour onto the screen canvas. Holder cosmetics / wallet code: none (see design doc, "Later").
 // =====================================================================================================
-const VERSION='0.10.16';
+const VERSION='0.10.17';
 const LH=180,TILE=16,RW=15,RH=9,RPW=RW*TILE,RPH=RH*TILE; // room = 15x9 tiles incl. walls (13x7 floor)
 let LW=320,ROOMX=40,ROOMY=32;
 const cv=document.getElementById('c'),cx=cv.getContext('2d');
@@ -5144,7 +5144,7 @@ propAtPx=(function(_pa){return function(x,y){const R=GS.run&&GS.run.room;if(!v16
 function v16Win(g,gw){if(!g)return g;const o=new Uint8Array(91);for(let y=0;y<7;y++)for(let x=0;x<13;x++)o[y*13+x]=g[y*gw+x]||0;return o}
 function v16Narrow(fn){return function(){const R=GS.run&&GS.run.room;if(!v16Sized(R)||!R.sgrid||R.sgrid.length<=91)return fn.apply(this,arguments);
  const gw=Rsz(R).gw,sg=R.sgrid,wg=R.wgrid;R.sgrid=v16Win(sg,gw);R.wgrid=wg&&v16Win(wg,gw);try{return fn.apply(this,arguments)}finally{R.sgrid=sg;R.wgrid=wg}}}
-pathStepTo=v16Narrow(pathStepTo);aiSmart=v16Narrow(aiSmart);
+// v0.10.17: pathStepTo/aiSmart now run at full room size in 9d-v017ai.js (v16Win/v16Narrow kept unused for reference)
 // never leave the player, an enemy or a pickup inside a solid tile after entering a room
 function v16Free(tx,ty,fp,maxR){const R=GS.run&&GS.run.room;const S=Rsz(R);const ok=(x,y)=>x>0&&y>0&&x<S.rw-1&&y<S.rh-1&&!solidAt(x,y,fp)&&!(typeof pitAt=='function'&&pitAt(x*TILE+8,y*TILE+8));
  if(ok(tx,ty))return null;const seen=new Set([tx+','+ty]),q=[[tx,ty,0]];while(q.length){const[x,y,d]=q.shift();if(d>(maxR||12))break;for(const[dx,dy]of[[0,-1],[0,1],[-1,0],[1,0]]){const nx=x+dx,ny=y+dy,k=nx+','+ny;if(seen.has(k)||nx<0||ny<0||nx>=S.rw||ny>=S.rh)continue;seen.add(k);if(ok(nx,ny))return[nx,ny];q.push([nx,ny,d+1])}}return null}
@@ -5154,3 +5154,52 @@ function v16Free(tx,ty,fp,maxR){const R=GS.run&&GS.run.room;const S=Rsz(R);const
  for(const e of run.ents||[])if(!e.dead&&!e.boss&&!e.fly&&!e.ghost)fix(e,false);
  for(const p of run.picks||[])if(!p.dead&&p.t!='slot')fix(p,true);
  if(v16Sized(R))run.flowT=0}catch(e){console.warn('v16 spawn fix',e)}}}
+
+// ---- v0.10.17 big-room enemy AI: path steps, smart-AI cover/flank search and unstick use the room's real width + height ----
+// v0.10.16 fixed collision (sgrid/wgrid/pmap at gw x gh) but still handed pathStepTo/aiSmart a top-left 13x7 window, so smart enemies
+// outside that window never found cover and fell back to plain chasing. Classic 13x7 rooms keep the original code paths untouched.
+function v17Sized(R){return v16Sized(R)&&R.sgrid&&R.sgrid.length==Rsz(R).n}
+{const _ps=pathStepTo;pathStepTo=function(e,gx,gy){const R=GS.run&&GS.run.room;if(!v17Sized(R))return _ps(e,gx,gy);
+ const S=Rsz(R),W=S.gw,H=S.gh,g=(R.wgrid&&R.wgrid.length==S.n)?R.wgrid:R.sgrid;
+ const sx=clamp(Math.floor(e.x/TILE)-1,0,W-1),sy=clamp(Math.floor(e.y/TILE)-1,0,H-1);
+ if(sx==gx&&sy==gy){const tx=(gx+1)*TILE+8,ty=(gy+1)*TILE+8,a=Math.atan2(ty-e.y,tx-e.x),d=Math.hypot(tx-e.x,ty-e.y);return d<2?[0,0]:[Math.cos(a),Math.sin(a)]}
+ if(gx<0||gy<0||gx>=W||gy>=H)return flowDir(e);
+ const s0=sy*W+sx,goal=gy*W+gx,prev=new Int16Array(S.n).fill(-1),q=new Int16Array(S.n);let qh=0,qt=0;q[qt++]=s0;prev[s0]=s0;
+ while(qh<qt){const c=q[qh++];if(c==goal)break;const cx=c%W,cy=(c/W)|0;for(const[dx,dy]of[[0,-1],[0,1],[-1,0],[1,0]]){const nx=cx+dx,ny=cy+dy;if(nx<0||ny<0||nx>=W||ny>=H)continue;const i=ny*W+nx;if(prev[i]>=0||g[i])continue;prev[i]=c;q[qt++]=i}}
+ if(prev[goal]<0)return flowDir(e);let c=goal;while(prev[c]!=s0&&prev[c]!=c)c=prev[c];
+ const tx=(c%W+1)*TILE+8,ty=(((c/W)|0)+1)*TILE+8,a=Math.atan2(ty-e.y,tx-e.x);return[Math.cos(a),Math.sin(a)]}}
+// same scoring as the classic aiSmart; only the grid size changes (candidates also skip pits/missing tiles so a cover goal is always standable)
+function v17CoverPick(e,role,aAll){const run=GS.run,P=run.P,R=run.room,S=Rsz(R),W=S.gw,H=S.gh,g=R.sgrid,wg=(R.wgrid&&R.wgrid.length==S.n)?R.wgrid:g;
+ const etx=Math.floor(e.x/TILE)-1,ety=Math.floor(e.y/TILE)-1;let best=null,bs=-1e9;
+ // big rooms can hold sealed pockets (merged cells), so a candidate must be walkable from the enemy (BFS up to 12 steps)
+ const reach=new Uint8Array(S.n);{const sx=clamp(etx,0,W-1),sy=clamp(ety,0,H-1),q=[sy*W+sx],dist=new Uint8Array(S.n);reach[q[0]]=1;
+  for(let h=0;h<q.length;h++){const c=q[h],cx=c%W,cy=(c/W)|0;if(dist[c]>=12)continue;for(const[dx,dy]of[[0,-1],[0,1],[-1,0],[1,0]]){const nx=cx+dx,ny=cy+dy;if(nx<0||ny<0||nx>=W||ny>=H)continue;const i=ny*W+nx;if(reach[i]||wg[i])continue;reach[i]=1;dist[i]=dist[c]+1;q.push(i)}}}
+ for(let y=Math.max(0,ety-6);y<=Math.min(H-1,ety+6);y++)for(let x=Math.max(0,etx-6);x<=Math.min(W-1,etx+6);x++){const i=y*W+x;if(g[i]||wg[i]||!reach[i])continue;
+  const md=Math.abs(x-etx)+Math.abs(y-ety);if(md>6)continue;const px=(x+1)*TILE+8,py=(y+1)*TILE+8,d=Math.hypot(px-P.x,py-P.y);let s=-Math.abs(d-(role=='flank'?60:85))*.4-md*2;
+  let adj=false;for(const[dx,dy]of[[0,-1],[0,1],[-1,0],[1,0]]){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=W||ny>=H||g[ny*W+nx])adj=true}
+  const hidden=!los(px,py,P.x,P.y);if(role=='cover'&&hidden&&adj)s+=40;if(role=='cover'&&!hidden)s+=e.reload>0?-30:8;
+  if(role=='flank'){const a=Math.atan2(py-P.y,px-P.x);s+=Math.abs(Math.sin(angDiff(a,aAll)))*45;if(!hidden)s+=10}
+  if(d<34)s-=60;if(s>bs){bs=s;best=[x,y]}}
+ return best}
+{const _as=aiSmart;aiSmart=function(e,sp){const run=GS.run,R=run&&run.room;if(!v17Sized(R))return _as(e,sp);const P=run.P;
+ const see=los(e.x,e.y,P.x,P.y);if(see&&!e.spotted){e.spotted=1;say(e,'spot')}
+ if(e.reload>0){e.reload--;if(e.reload==0)e.burst=0}
+ e.think=(e.think||0)-1;if(e.think<=0||!e.goal){e.think=45+FX.int(40);const allies=run.ents.filter(o=>!o.dead&&ENEMIES[o.t]&&ENEMIES[o.t].ai=='smart');const idx=allies.indexOf(e);const role=e.reload>0?'cover':(idx%2?'flank':'cover');
+  let cxA=0,cyA=0;for(const o of allies){cxA+=o.x;cyA+=o.y}cxA/=allies.length||1;cyA/=allies.length||1;const aAll=Math.atan2(cyA-P.y,cxA-P.x);
+  const best=v17CoverPick(e,role,aAll);const changed=!e.goal||!best||e.goal[0]!=best[0]||e.goal[1]!=best[1];e.goal=best;if(changed&&best&&FX()<.5)say(e,role)}
+ let[mx,my]=e.goal?pathStepTo(e,e.goal[0],e.goal[1]):flowDir(e);e.moving=Math.abs(mx)+Math.abs(my)>.1;
+ if(see&&!e.reload&&e.cd<=0){e.fireT=(e.fireT||0)+1;mx*=.25;my*=.25;if(e.fireT%9==1){const lead=10,ax=P.x+P.vx*lead,ay=P.y+P.vy*lead,a=Math.atan2(ay-e.y,ax-e.x);ebullet(e.x,e.y,Math.cos(a)*1.9,Math.sin(a)*1.9,{col:e.t=='sock'?'#f4f1e8':'#3a4f9a',r:2.5});SFX.shoot(.8);e.burst=(e.burst||0)+1;
+   if(e.burst%3==0){e.cd=70+FX.int(40);e.fireT=0;if(e.burst>=6){e.reload=110;say(e,'reload');e.think=0}}}}
+ return[mx*sp,my*sp]}}
+// freePx (unsticks flying enemies + pickups) searched only the 15x9 classic box; search the whole sized room instead
+{const _fp=freePx;freePx=function(x,y){const R=GS.run&&GS.run.room;if(!v17Sized(R))return _fp(x,y);const S=Rsz(R),RW2=S.rw,RH2=S.rh;
+ const ok=(tx,ty)=>!solidAt(tx,ty,true)&&!pitCell(tx-1,ty-1);const tx=Math.floor(x/TILE),ty=Math.floor(y/TILE);if(ok(tx,ty))return null;
+ const q=[[tx,ty]],seen=new Set([ty*RW2+tx]);while(q.length){const[cx,cy]=q.shift();for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=cx+dx,ny=cy+dy;if(nx<1||ny<1||nx>=RW2-1||ny>=RH2-1||seen.has(ny*RW2+nx))continue;seen.add(ny*RW2+nx);if(ok(nx,ny))return[nx*TILE+8,ny*TILE+8];q.push([nx,ny])}}return null}}
+// direct chase (line of sight) in big rooms needs a clear, walkable lane for the whole body: long sightlines otherwise snag enemies on
+// rock corners or walk them into pits (bullets see over pits). Without such a lane they follow the flow field instead (classic rooms unchanged)
+function v17Lane(R,ax,ay,bx,by,r){const S=Rsz(R),W=S.gw,H=S.gh,g=(R.wgrid&&R.wgrid.length==S.n)?R.wgrid:R.sgrid,d=Math.hypot(bx-ax,by-ay)||1,ox=-(by-ay)/d*r,oy=(bx-ax)/d*r,n=Math.ceil(d/4);
+ for(const k of[0,1,-1]){const x0=ax+ox*k,y0=ay+oy*k,x1=bx+ox*k,y1=by+oy*k;for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,y=y0+(y1-y0)*i/n,tx=Math.floor(x/TILE)-1,ty=Math.floor(y/TILE)-1;
+  if(tx<0||ty<0||tx>=W||ty>=H||g[ty*W+tx]||v7MissingTile(R,tx,ty))return false}}return true}
+{const _fd=flowDir;flowDir=function(e){const R=GS.run&&GS.run.room;if(!v17Sized(R))return _fd(e);const _l=los,r=(e.r||5)+1;
+ los=function(ax,ay,bx,by){return _l(ax,ay,bx,by)&&v17Lane(R,ax,ay,bx,by,r)};
+ try{return _fd(e)}finally{los=_l}}}
