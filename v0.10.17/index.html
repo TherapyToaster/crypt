@@ -1,3 +1,119 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="crypt-version" content="0.10.17">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#000000"><meta name="description" content="Mr. Toasty's Crypt: a glitched-out room-by-room roguelike from Therapy Toaster. Free to play in your browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23000'/%3E%3Cpath d='M3 3h10v7H3z' fill='%23f4f1e8'/%3E%3Cpath d='M3 6h10v2H3z' fill='%23ffd400'/%3E%3Cpath d='M5 6h2v2H5zM9 6h2v2H9z' fill='%23000'/%3E%3Cpath d='M5 10h6v3H5z' fill='%23f4f1e8'/%3E%3C/svg%3E">
+<title>MR. TOASTY'S CRYPT — Therapy Toaster</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Anton&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{--y:#FFD400;--m:#ff2bd6;--c:#00f0ff;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;color:var(--y);font-family:'Press Start 2P',monospace;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#c{position:fixed;inset:0;width:100vw;height:100vh;display:block;cursor:crosshair;touch-action:none;-webkit-touch-callout:none}
+#scan{position:fixed;inset:0;pointer-events:none;z-index:2;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
+body.noscan #scan{display:none}
+body.crt #scan{background:repeating-linear-gradient(0deg,rgba(0,0,0,.38) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(255,0,80,.07) 0 1px,rgba(0,255,120,.05) 1px 2px,rgba(0,120,255,.07) 2px 3px);display:block}
+body.crt #vig{box-shadow:inset 0 0 18vmin 4vmin rgba(0,0,0,.85)}body.crt #c{filter:saturate(1.15) contrast(1.06)}
+#perkCards{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px}.perkc{border-color:var(--m)!important;animation:pk 1.6s infinite}.perkc:hover,.perkc:focus{border-color:var(--y)!important;transform:translateY(-3px)}
+@keyframes pk{0%,100%{box-shadow:3px 3px 0 var(--c)}50%{box-shadow:-3px 3px 0 var(--m)}}
+#oArt{display:none;width:min(300px,40vw,34vh);image-rendering:pixelated;height:auto}#over.won #oArt{display:block}#over.won h2{color:var(--y);text-shadow:3px 0 var(--m),-3px 0 var(--c)}
+#oUnl{color:var(--y);font-size:9px;margin:2px}
+#vig,#hurt{position:fixed;inset:0;pointer-events:none;z-index:1}#vig{background:radial-gradient(ellipse 62% 64% at 50% 54%,rgba(0,0,0,0) 55%,rgba(0,0,0,.55) 82%,rgba(0,0,0,.85) 100%)}
+#hurt{opacity:0;background:radial-gradient(ellipse 60% 62% at 50% 50%,rgba(255,32,69,0) 50%,rgba(255,32,69,.55) 100%)}
+.ov{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:safe center;text-align:center;overflow:auto;z-index:10;background:rgba(0,0,0,.86);padding:max(10px,env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) max(10px,env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px));box-sizing:border-box;touch-action:pan-y;-webkit-touch-callout:none}
+.ov.show{display:flex}
+#title{background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,.35),rgba(0,0,0,.82) 75%)}
+#logo{display:none;max-width:min(86vw,760px);max-height:min(52vh,430px);image-rendering:auto;-webkit-mask-image:radial-gradient(ellipse 72% 70% at 50% 50%,#000 58%,transparent 100%);mask-image:radial-gradient(ellipse 72% 70% at 50% 50%,#000 58%,transparent 100%);animation:lg 4s steps(1) infinite}
+body.haslogo #logo{display:block}body.haslogo #title h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#title .sub{display:none;font-family:Anton,Impact,sans-serif;color:#fff;letter-spacing:6px;font-size:min(3.2vw,4.4vh,26px);margin-top:-1vh}body.haslogo #title .sub{display:block}
+@keyframes lg{0%,94%,100%{transform:none;filter:none}95%{transform:translate(3px,0);filter:hue-rotate(60deg) saturate(1.6)}97%{transform:translate(-3px,1px)}}
+h1{font-family:Anton,Impact,sans-serif;font-weight:400;margin:0;line-height:.92;letter-spacing:2px;color:var(--y);text-shadow:4px 0 var(--m),-4px 0 var(--c);font-size:min(11vw,15vh,120px)}
+h1 small{display:block;font-size:.34em;color:#fff;text-shadow:none;letter-spacing:7px}
+h2{font-family:Anton,Impact,sans-serif;font-weight:400;margin:4px 0 10px;color:var(--y);text-shadow:2px 0 var(--m),-2px 0 var(--c);font-size:min(6vw,8vh,52px);letter-spacing:1px}
+p{font-size:clamp(7px,1.15vw,11px);line-height:2;color:#ddd;max-width:760px;margin:6px auto}
+.btn{font:inherit;background:var(--y);color:#000;border:0;padding:min(12px,2.4vh) 18px;margin:min(8px,1.6vh) 6px;cursor:pointer;font-size:clamp(9px,1.3vw,13px);box-shadow:4px 4px 0 var(--m);text-transform:uppercase;min-height:44px;min-width:44px;box-sizing:border-box}
+.btn:hover,.btn:focus-visible{background:#fff;outline:none}.btn.alt{background:#111;color:var(--y);border:2px solid var(--y);box-shadow:4px 4px 0 var(--c)}
+.btn[disabled]{opacity:.35;cursor:default}
+.quip{color:var(--m);font-size:clamp(7px,1vw,10px);margin:min(12px,2vh) 0;min-height:1em}
+.glitch{animation:gl 3.2s steps(1) infinite}@keyframes gl{0%,92%,100%{transform:none;filter:none}93%{transform:translate(4px,-1px) skewX(8deg);filter:hue-rotate(90deg)}95%{transform:translate(-5px,1px);clip-path:inset(30% 0 40% 0)}97%{transform:translate(2px,0);filter:invert(1)}}
+#cards{display:flex;flex-wrap:wrap;gap:min(14px,2vw);justify-content:center;margin:6px 0}
+.card{width:min(190px,26vw);background:#0b0a0f;border:2px solid #333;padding:min(10px,1.6vh) 8px;cursor:pointer;position:relative;color:#ddd;font:inherit;text-align:center}
+.card.sel{border-color:var(--y);box-shadow:0 0 0 2px var(--m),6px 6px 0 var(--c)}
+.card.lock{opacity:.5}.card canvas{width:min(96px,13vw,22vh);height:min(96px,13vw,22vh);image-rendering:pixelated;display:block;margin:0 auto}
+.card b{display:block;color:var(--y);font-size:clamp(8px,1.1vw,11px);margin:4px 0}.card i{display:block;font-style:normal;color:var(--m);font-size:clamp(6px,.85vw,9px);margin-bottom:4px}
+.card small{display:block;font-size:clamp(6px,.8vw,8px);line-height:1.8;color:#bbb}
+.stats{display:grid;grid-template-columns:auto auto;gap:2px 8px;font-size:clamp(6px,.8vw,8px);text-align:left;margin:4px auto 0;width:max-content;max-width:100%}.card .stats{width:100%;grid-template-columns:auto 1fr;font-size:clamp(5px,.7vw,7px)}.card .stats span:nth-child(even){word-break:break-word}
+.stats span:nth-child(odd){color:#888}
+#panel .list{display:flex;flex-direction:column;gap:6px;width:min(640px,94vw);margin:6px 0}
+.row{display:flex;align-items:center;gap:10px;background:#0b0a0f;border:2px solid #333;padding:6px 8px;text-align:left;font:inherit;color:#ddd;cursor:pointer;min-height:44px;box-sizing:border-box}
+.row:hover,.row:focus-visible{border-color:var(--y);outline:none}.row[disabled]{opacity:.45;cursor:default}.row.own{border-color:#2a5;opacity:.75;cursor:default}
+.row canvas{width:36px;height:36px;image-rendering:pixelated;flex:none}.row .t{flex:1;font-size:clamp(7px,1vw,10px);line-height:1.7}.row .t em{display:block;font-style:normal;color:#999;font-size:.85em}
+.row .pr{color:var(--y);font-size:clamp(8px,1.1vw,11px);white-space:nowrap}
+#gold{color:var(--y)}
+.set{display:flex;align-items:center;justify-content:space-between;gap:16px;width:min(420px,90vw);font-size:clamp(8px,1vw,10px);margin:6px 0;color:#ddd}
+.set input[type=range]{width:45%}
+.set button{font:inherit;font-size:inherit;background:#111;color:var(--y);border:2px solid var(--y);padding:6px 10px;min-width:70px;min-height:44px;cursor:pointer;box-sizing:border-box}
+#rot{display:none}
+/* touch */
+#tc{display:none;position:fixed;inset:0;z-index:5;pointer-events:none}body.touch.playing #tc{display:block}
+.joy{position:fixed;width:116px;height:116px;margin:-58px 0 0 -58px;border:2px solid rgba(255,212,0,.5);background:rgba(0,0,0,.25);border-radius:50%;pointer-events:none}
+.joy .kn{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(255,212,0,.7)}
+.joy:before{position:absolute;left:-20px;right:-20px;top:-17px;text-align:center;font-size:8px;color:var(--y);text-shadow:1px 1px 0 #000}
+#jl:before{content:'MOVE'}#jr:before{content:'AIM + FIRE'}#jr .kn{background:rgba(255,43,214,.65)}
+#jr .kn:after{content:'FIRE';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:7px;color:#000}
+.joy.on{border-color:var(--y);background:rgba(0,0,0,.35)}
+.tb{position:fixed;pointer-events:auto;font:inherit;font-size:8px;background:rgba(0,0,0,.55);color:var(--y);border:2px solid rgba(255,212,0,.6);padding:0;width:44px;height:44px;min-width:44px;min-height:44px;touch-action:none;-webkit-touch-callout:none;box-sizing:border-box}
+.tb.act{border-radius:50%;font-size:9px;color:#fff;border-color:rgba(0,240,255,.75);background:rgba(0,30,40,.5);box-shadow:0 0 10px rgba(0,240,255,.25)}
+#tBlank{border-color:rgba(246,211,107,.8);color:#f6d36b;background:rgba(40,30,0,.5);font-size:7px}
+#tBomb{border-color:rgba(255,138,0,.9);color:#ffb040;background:rgba(40,20,0,.55);font-size:7px}
+#tSpec{border-color:rgba(255,43,214,.85);color:#ffb0ec;font-size:7px;background:conic-gradient(rgba(255,43,214,.5) calc(var(--p,1)*360deg),rgba(40,0,30,.55) 0)}
+body.inhub .tb.act{display:none}
+.tb.act.hit{transform:scale(.9);background:rgba(0,240,255,.45)}.tb.act.dim{opacity:.45}
+#tPause,#tMap{width:44px;height:44px;font-size:9px}
+#tPause{top:max(8px,var(--sat));left:max(8px,var(--sal))}
+#tMap{top:max(8px,var(--sat));right:max(8px,var(--sar))}
+@media (orientation:portrait){body.touch.playing #rot{display:block;position:fixed;left:54px;right:54px;top:max(12px,calc(var(--sat) + 8px));text-align:center;font-size:7px;color:#bbb;z-index:6;pointer-events:none;text-shadow:1px 1px #000}}
+#howTo{z-index:12;background:rgba(0,0,0,.9)}
+#howTo .howGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(520px,94vw);margin:8px auto;font-size:clamp(8px,2.6vw,11px);line-height:1.7;color:#fff}
+#howTo .howGrid div{border:2px solid var(--y);padding:12px 8px;min-height:44px;background:#0b0a0f}
+#howTo p{color:#ddd;max-width:520px}
+#waCap{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);transform:translateX(-50%) translateY(8px);max-width:min(560px,62vw);padding:6px 10px;background:rgba(11,10,15,.9);border:2px solid #c8862a;box-shadow:2px 0 0 #ff2bd6,-2px 0 0 #00f0ff;color:#f4f1e8;font-size:clamp(7px,1.6vw,10px);line-height:1.6;text-align:center;opacity:0;transition:opacity .18s,transform .18s;pointer-events:none;z-index:6}
+#waCap.own{border-color:#ffd400}#waCap.show{opacity:1;transform:translateX(-50%) translateY(0)}#waCap b{display:block;color:#ffd400;font-weight:400}#waCap span{display:block;color:#b9b2a2;font-size:.85em}
+#waCredits{z-index:12;background:rgba(0,0,0,.92)}#waList{width:min(720px,94vw);max-height:62vh;overflow:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;text-align:left;border:2px solid #c8862a;box-shadow:3px 3px 0 #ff2bd6;padding:8px 10px;background:#0b0a0f;box-sizing:border-box}
+#waList h3{font-family:Anton,Impact,sans-serif;font-weight:400;color:#00f0ff;margin:10px 0 4px;font-size:clamp(12px,2.4vw,18px);letter-spacing:1px}#waList .waSum{color:#ff2bd6;font-size:clamp(7px,1.5vw,9px);line-height:1.7;margin:2px 0 6px}
+#waList .waRow{border-top:1px solid #2a2733;padding:5px 0;font-size:clamp(7px,1.4vw,9px);line-height:1.7}#waList .waRow b{display:block;color:#ffd400;font-weight:400}#waList .waRow span{display:block;color:#b9b2a2;font-family:monospace;font-size:1.15em}
+</style><script src="https://therapytoaster.github.io/tt-live/arcade/hs-report-v1.js" data-slug="crypt"></script></head><body>
+<canvas id="c"></canvas><div id="vig"></div><div id="hurt"></div><div id="scan"></div>
+<div id="rot">PORTRAIT WORKS · LANDSCAPE IS ROOMIER ↻</div>
+<div id="title" class="ov show">
+ <img id="logo" alt="Mr. Toasty&#39;s Crypt" src="assets/logo.webp?v=0.10.17" onload="document.body.classList.add('haslogo')" onerror="this.remove()">
+ <h1 class="glitch">MR. TOASTY'S<br>CRYPT<small>A NO SIGNAL SKULLZ ROGUELIKE</small></h1><div class="sub">A NO SIGNAL SKULLZ ROGUELIKE</div>
+ <div class="quip" id="quip"></div>
+ <div><button class="btn" id="bDescend">DESCEND</button><button class="btn alt" id="bHub">THE CRYPT (TOWN)</button><button class="btn alt" id="bSetT">⚙</button></div>
+ <p id="tHint"></p>
+ <p style="color:#666">v0.10.17 · FREE TO PLAY · THERAPYTOASTER.COM</p>
+</div>
+<div id="select" class="ov"><h2>PICK YOUR SKULL</h2><div id="cards"></div><div><button class="btn" id="bGo">DESCEND ▼</button><button class="btn alt" id="bBackSel">BACK</button></div></div>
+<div id="panel" class="ov"><h2 id="pTitle"></h2><p id="pSay"></p><div style="font-size:10px">GOLD: <span id="gold">0</span></div><div class="list" id="pList"></div><button class="btn" id="bClose">CLOSE</button></div>
+<div id="pause" class="ov"><h2>PAUSED</h2><div id="pItems" style="max-width:640px;font-size:8px;line-height:2;color:#ccc"></div><div id="setBox"></div>
+ <div><button class="btn" id="bResume">RESUME</button><button class="btn alt" id="bHowPause">HOW TO PLAY</button><button class="btn alt" id="bQuit">ABANDON RUN</button></div></div>
+<div id="settings" class="ov"><h2>SETTINGS</h2><div id="setBox2"></div><div><button class="btn alt" id="bHowSet">HOW TO PLAY</button><button class="btn" id="bSetClose">DONE</button></div></div>
+<div id="perk" class="ov"><h2>PICK A GLITCH</h2><p id="perkSub" style="color:var(--c);font-size:9px"></p><div id="perkCards"></div></div>
+<div id="over" class="ov"><canvas id="oArt" width="200" height="120"></canvas><h2 id="oTitle"></h2><p id="oLine" style="color:var(--m)"></p><p id="oUnl"></p><div id="oStats" class="stats" style="font-size:9px"></div><div><button class="btn" id="bToHub">RETURN TO THE CRYPT</button></div></div>
+<div id="waCap"><b></b><span></span></div>
+<div id="waCredits" class="ov"><h2>WALL ART CREDITS</h2><div id="waList"></div><div><button class="btn" id="bWaClose">CLOSE</button></div></div>
+<div id="howTo" class="ov">
+ <h2>HOW TO PLAY</h2>
+ <div class="howGrid">
+  <div>LEFT STICK<br>MOVE</div>
+  <div>RIGHT STICK<br>AIM + SHOOT</div>
+  <div>ROLL · SPECIAL · BOMB</div>
+  <div>TAP TO INTERACT</div>
+ </div>
+ <p>LEFT THUMB MOVES. RIGHT THUMB AIMS AND SHOOTS. BUTTONS NEXT TO THE AIM STICK ARE ROLL, SPECIAL, AND BOMB. TAP (OR WALK INTO) PEOPLE AND ITEMS TO TALK OR PICK THEM UP.</p>
+ <button class="btn" id="bHowGo">TAP TO GO</button>
+</div>
+<div id="tc"><div class="joy" id="jl"><div class="kn"></div></div><div class="joy" id="jr"><div class="kn"></div></div>
+ <button class="tb" id="tPause">II</button><button class="tb" id="tMap">MAP</button><button class="tb act" id="tRoll">ROLL</button><button class="tb act" id="tBlank">BLANK</button><button class="tb act" id="tBomb">BOMB</button><button class="tb act" id="tSpec">SPECIAL</button></div>
+<script>
 'use strict';
 // =====================================================================================================
 // MR. TOASTY'S CRYPT: a room-by-room twin-stick roguelike (Isaac-style floors, UnderMine-style town + meta)
@@ -5,7 +121,7 @@
 // Game logic runs in a small logical space (LW x 180); v0.8 renders it into an HD (4x) pixel buffer (960x576 for a 240x144 room) so sprites/tiles get
 // four times the pixel density of the logical view, then scales that up nearest-neighbour onto the screen canvas. Holder cosmetics / wallet code: none (see design doc, "Later").
 // =====================================================================================================
-const VERSION='0.10.15';
+const VERSION='0.10.17';
 const LH=180,TILE=16,RW=15,RH=9,RPW=RW*TILE,RPH=RH*TILE; // room = 15x9 tiles incl. walls (13x7 floor)
 let LW=320,ROOMX=40,ROOMY=32;
 const cv=document.getElementById('c'),cx=cv.getContext('2d');
@@ -20,8 +136,11 @@ function resize(){DPR=Math.min(2,window.devicePixelRatio||1);const[nw,nh]=viewSi
  // skip canvas realloc when visualViewport scroll/resize fires with the same CSS size (iOS chrome otherwise tanks fps)
  if(nw===_rsW&&nh===_rsH&&DPR===_rsDPR&&cv.width)return;
  _rsW=nw;_rsH=nh;_rsDPR=DPR;[CW,CH]=[nw,nh];cv.width=Math.round(CW*DPR);cv.height=Math.round(CH*DPR);
- const a=CW/Math.max(1,CH);LW=Math.max(320,Math.min(400,Math.round(LH*a)));buf.width=LW*HD;buf.height=LH*HD;const PK=(typeof POST==="number"?POST:2);fxb.width=LW*PK;fxb.height=LH*PK;bx.imageSmoothingEnabled=false;fx.imageSmoothingEnabled=false;
+ const a=CW/Math.max(1,CH);const PORT=typeof IS_TOUCH!='undefined'&&IS_TOUCH&&CH>CW*1.15;LW=PORT?RPW+8:Math.max(320,Math.min(400,Math.round(LH*a)));// v0.10.16: portrait phones use a room-width buffer so the room fills the screen width
+ buf.width=LW*HD;buf.height=LH*HD;const PK=(typeof POST==="number"?POST:2);fxb.width=LW*PK;fxb.height=LH*PK;bx.imageSmoothingEnabled=false;fx.imageSmoothingEnabled=false;
  SC=Math.min(cv.width/LW,cv.height/LH);OX=(cv.width-LW*SC)/2;OY=(cv.height-LH*SC)/2;ROOMX=((LW-RPW)/2)|0;ROOMY=LH-RPH-4;
+ if(PORT){const top=56,bot=Math.max(top,CH-292),h=LH*SC/DPR;OY=Math.round(DPR*Math.max(0,top+Math.max(0,(bot-top-h)/2)))}// portrait: game sits between the top buttons and the touch controls
+ 
  for(const f of RESIZE_HOOKS)f()}
 const RESIZE_HOOKS=[];addEventListener('resize',()=>setTimeout(resize,30));addEventListener('orientationchange',()=>setTimeout(resize,80));
 if(window.visualViewport){visualViewport.addEventListener('resize',()=>setTimeout(resize,30));visualViewport.addEventListener('scroll',()=>setTimeout(resize,30))}
@@ -792,7 +911,7 @@ const UPGRADES={
 const RELIC_SHOP=['halo','goathorn','insider','coin','hero_pyrite'];
 const QUIPS=['TRUST EVERYONE. BE MEAN.','TRUST NO ONE, BE NICE.','IN COTY WE TRUSTY','ITS PRONOUNCED CO-TEE.','1 LIKE = 1 LIKE','THEY DONT CALL ME MR. TOASTY FOR NOTHING.',
  'LIKE, SUBSCRIBE AND RETWEET.','ULTRA DELUXE PREMIUM SUPER HEAVY EDITION','#ITIA: I THINK ITS ART','EVERYONE HAS SECRETS.','GOODNIGHTMORNINGTWITTER'];
-const DEATH_LINES=['OUT OF AIR, OUT OF TIME.','THERE IS NO ESCAPE.','NEVER BET AGAINST ME,','IM ALWAYS THE SCAPE GOAT.','GOODNIGHTMORNINGTWITTER','IM LOSING MY HEAD OVER HERE.'];
+const DEATH_LINES=['OUT OF AIR, OUT OF TIME.','THERE IS NO ESCAPE.','NEVER BET AGAINST ME,','IM ALWAYS THE FALL GUY.','GOODNIGHTMORNINGTWITTER','IM LOSING MY HEAD OVER HERE.'];
 const CLEAR_LINES=['#ITIA','THIS IS ART!','BAG SECURED.','FACTS.'];
 
 // ---- v0.3 data: 4 floors, new items/relics/boss unlocks, perks ("glitches"), weapons, props, skins, challenges, lore ----
@@ -3882,11 +4001,21 @@ function drawBigMap(){const run=GS.run;if(!run)return;bx.fillStyle='rgba(4,2,8,.
   if(c){bx.fillStyle=INK;bx.fillRect(x+6,y+2,8,8);if(r.kind=='boss')miniSkull(bx,x+7,y+3,c);else{bx.fillStyle=c;bx.fillRect(x+8,y+4,4,4)}}}
  const leg=[['#ff2045','BOSS'],['#ffd400','TREASURE'],['#48e070','SHOP'],['#ff2bd6','SECRET']];let lx=(LW-leg.reduce((a,l)=>a+text5w(l[1])+14,0))/2|0;
  for(const[c,n]of leg){bx.fillStyle=c;bx.fillRect(lx,LH-12,5,5);text5s(bx,n,lx+8,LH-12,'#ccc');lx+=text5w(n)+14}}
+// v0.10.16: on touch screens the title card shrinks/wraps so it never sits under the BOMB/BLANK/ROLL/SPECIAL buttons (buttons stay put)
+const BANNER_BTNS=['tBomb','tBlank','tRoll','tSpec','tPause','tMap'];
+function bannerRoom(y0,y1){let half=LW/2-3;if(!IS_TOUCH||typeof fromCss!='function')return LW-6;
+ for(const id of BANNER_BTNS){const el=document.getElementById(id);if(!el||getComputedStyle(el).display=='none'||getComputedStyle(el).visibility=='hidden')continue;const r=el.getBoundingClientRect();if(!r.width)continue;
+  const[ax,ay]=fromCss(r.left,r.top),[bx2,by2]=fromCss(r.right,r.bottom);if(by2<y0||ay>y1)continue;
+  const d=ax>=LW/2?ax-LW/2:bx2<=LW/2?LW/2-bx2:0;half=Math.min(half,d-2)}
+ return Math.max(120,Math.floor(half*2))}
 function drawBanner(){const B=GS.banner;if(!B)return;if(B.t>B.dur){GS.banner=null;return}const a=Math.min(1,B.t/8,(B.dur-B.t)/15);bx.globalAlpha=a;
- const y=ROOMY+18,w1=text5w(B.title,2),w2=B.sub?text5w(B.sub):0;const w=Math.max(w1,w2)+16,bh=B.sub?32:22,x0=(LW-w)/2|0;bx.fillStyle='rgba(6,3,10,.84)';bx.fillRect(x0,y-5,w,bh);
+ // v0.10.16: narrow (portrait) buffers shrink the title and wrap the subtitle instead of clipping them
+ const M=bannerRoom(ROOMY+13,ROOMY+13+34),ts=[2,1.5,1].find(k=>text5w(B.title,k)+16<=M)||1;let subs=B.sub?[B.sub]:[];
+ if(B.sub&&text5w(B.sub)+16>M){subs=[];let cur='';for(const wd of B.sub.split(' ')){const t=cur?cur+' '+wd:wd;if(cur&&text5w(t)+16>M){subs.push(cur);cur=wd}else cur=t}if(cur)subs.push(cur);if(subs.length==2){const sp=[...B.sub].map((c,k)=>c==' '?k:-1).filter(k=>k>0),mid=B.sub.length/2,k=sp.reduce((p,q)=>Math.abs(q-mid)<Math.abs(p-mid)?q:p,sp[0]),L=[B.sub.slice(0,k),B.sub.slice(k+1)];if(L.every(t=>text5w(t)+16<=M))subs=L}}
+ const y=ROOMY+18,w1=text5w(B.title,ts),w2=subs.length?Math.max(...subs.map(t=>text5w(t))):0;const w=Math.min(LW-2,Math.max(w1,w2)+16),th=Math.round(7*ts),bh=subs.length?th+10+subs.length*8:th+8,x0=(LW-w)/2|0;bx.fillStyle='rgba(6,3,10,.84)';bx.fillRect(x0,y-5,w,bh);GS._bannerRect={x:x0,y:y-5,w,h:bh};
  bx.fillStyle=B.col;bx.fillRect(x0,y-5,w,.5);bx.fillRect(x0,y-5+bh-.5,w,.5);bx.fillRect(x0,y-5,.5,bh);bx.fillRect(x0+w-.5,y-5,.5,bh);
- const jx=B.t<10?(FX()-.5)*8|0:0;text5(bx,B.title,((LW-w1)/2|0)+jx+1,y,'#ff2bd6',2);text5(bx,B.title,((LW-w1)/2|0)+jx-1,y,'#00f0ff',2);text5(bx,B.title,((LW-w1)/2|0)+jx,y,B.col,2);
- if(B.sub)text5s(bx,B.sub,(LW-w2)/2|0,y+16,'#fff');bx.globalAlpha=1}
+ const jx=B.t<10?(FX()-.5)*8|0:0;text5(bx,B.title,((LW-w1)/2|0)+jx+1,y,'#ff2bd6',ts);text5(bx,B.title,((LW-w1)/2|0)+jx-1,y,'#00f0ff',ts);text5(bx,B.title,((LW-w1)/2|0)+jx,y,B.col,ts);
+ subs.forEach((t,k)=>text5s(bx,t,(LW-text5w(t))/2|0,y+th+2+k*8,'#fff'));bx.globalAlpha=1}
 // ---- hub: ambient motes, forge embers + chimney smoke, animated NPCs, lit by lanterns ----
 function hubAmbient(){const H=GS.hub;if(!H.amb){H.amb=[];for(let i=0;i<22;i++)H.amb.push({x:TILE+FX()*(RPW-2*TILE),y:TILE+FX()*(RPH-2*TILE),ph:FX()*TAU,col:FX()<.6?'#f6d36b':'#0b9191'})}
  for(const m of H.amb){m.ph+=.02;m.x+=Math.cos(m.ph)*.15;m.y+=Math.sin(m.ph*1.3)*.1-.02;if(m.y<TILE)m.y=RPH-TILE}
@@ -4301,7 +4430,8 @@ function drawVents(R){if(!R||!R.vents)return;for(const v of R.vents){bx.fillStyl
   if(room.grid7)for(let y=0;y<7;y++)for(let x=0;x<13;x++)g[y*13+x]=room.grid7[(oy+y)*room.gw+(ox+x)]||0;
   const doors={};for(const t of doorTiles(room))if(t.ox==cell.ox&&t.oy==cell.oy)doors[t.d]=1;
   const fake={kind:room.kind,grid:g,seed:(room.seed||1)+cell.ox*17+cell.oy*31,doors,secretDoors:{},candles:null,tvs:null,lights:null};
-  const bg=_bake(fake,theme),dx=cell.ox*13*TILE,dy=cell.oy*7*TILE;
+  const bg=_bake(fake,theme),dx=cell.ox*13*TILE,dy=cell.oy*7*TILE;if(fake.floors)for(let i=0;i<91;i++)if(fake.floors[i])room.floors[(oy+((i/13)|0))*room.gw+(ox+i%13)]=fake.floors[i];// v0.10.16: keep floor patches so broken furniture restores the floor
+  
   ctx.drawImage(bg,TILE*HD,TILE*HD,FW*HD,FH*HD,(dx+TILE)*HD,(dy+TILE)*HD,FW*HD,FH*HD);
   const n=!occ(cell.ox,cell.oy-1),s=!occ(cell.ox,cell.oy+1),w=!occ(cell.ox-1,cell.oy),e=!occ(cell.ox+1,cell.oy);
   if(n){const sx=w?0:TILE,sw=TW-(w?0:TILE)-(e?0:TILE);ctx.drawImage(bg,sx*HD,0,sw*HD,TILE*HD,(dx+sx)*HD,dy*HD,sw*HD,TILE*HD)}
@@ -5104,3 +5234,90 @@ function hideWallArt(){const el=$('waCredits');if(el)el.classList.remove('show')
 Object.assign(window.CR,{WA_PIECES,WA_EXCLUDED_N,WA_STATS,WA_MAX_ANIM,waAssign,waDecorate,waEnsure,waNearest,waDoorRects,waFits,waImg,
  waCache:()=>[...WA_IMG.values()].map(e=>({id:e.pc.id,ok:e.ok,err:e.err})),waLoading:()=>WA_LOADING,waQueue:()=>WA_QUEUE.length,
  showWallArt,hideWallArt,waAnimLast:()=>WA_ANIM_N,waCredit,enterHub,genFloor});
+
+// ---- v0.10.16 big-room collision fix: multi-cell rooms (2x1, 1x2, 2x2, L shapes) build their solid grid + prop map at the room's real width ----
+// Before: buildDyn wrote a 13x7 grid (stride 13) that v7SolidAt read with stride gw, so big rooms had invisible walls, walk-through rocks/furniture,
+// props past column 12 that were neither solid nor shootable, and furniture taken from the wrong cell. Classic 13x7 rooms are untouched.
+function v16Sized(R){return !!(R&&R.grid7&&R.kind!='hub'&&v7Sized(R))}
+function v16Furn(R){// furniture (baked rock/skull/urn tiles) for the whole big room, from grid7 in full room coordinates
+ if(R._v16furn)return;R._v16furn=1;R._furnInit=1;R.furn=[];const S=Rsz(R),gw=S.gw,theme=R.theme||(GS.run&&GS.run.floor)||1;
+ for(let y=0;y<S.gh;y++)for(let x=0;x<gw;x++){if(v7MissingTile(R,x,y))continue;const i=y*gw+x,v=R.grid7[i];if(v==1||v==2){
+  R.furn.push({k:furnKind(R,x,y,v,theme),x,y,furn:1,hp:FURN_HP,maxhp:FURN_HP,px:(x+1)*TILE+8,py:(y+1)*TILE+8,flash:0,flip:false,floor:R.floors&&R.floors[i],gv:v})}}
+ if(R.grid)R.grid=new Uint8Array(R.grid.length)}// the 13x7 copy is no longer used for collision in big rooms
+{const _irp=initRoomProps;initRoomProps=function(R){if(v16Sized(R)&&!R._v16furn){if(R._furnInit&&R.furn&&R.furn.length&&!R._v16furn){R.furn=[]}R._furnInit=0;v16Furn(R)}return _irp(R)}}
+{const _bd=buildDyn;buildDyn=function(R){if(!v16Sized(R))return _bd(R);const S=Rsz(R),gw=S.gw,n=S.n;
+ const g=new Uint8Array(n);for(let i=0;i<n;i++)g[i]=R.grid7[i]?1:0;
+ for(const p of R.furn||[])g[p.y*gw+p.x]=0;// furniture cells are solid only while the furniture stands
+ R.pmap=new Array(n).fill(null);
+ for(const p of(R.pl||[]).concat(R.furn||[]))if(!p.dead&&p.x>=0&&p.y>=0&&p.x<gw&&p.y<S.gh){g[p.y*gw+p.x]=1;R.pmap[p.y*gw+p.x]=p}
+ if(R.th)for(let i=0;i<91;i++)if(R.th[i]>0){const x=i%13,y=(i/13)|0;g[y*gw+x]=1}
+ for(let y=0;y<S.gh;y++)for(let x=0;x<gw;x++)if(v7MissingTile(R,x,y))g[y*gw+x]=1;
+ R.sgrid=g;const w=new Uint8Array(g);for(let i=0;i<n;i++)if(v7PitVal(R,i%gw,(i/gw)|0))w[i]=1;R.wgrid=w}}
+propAtPx=(function(_pa){return function(x,y){const R=GS.run&&GS.run.room;if(!v16Sized(R)||!R.pmap||R.pmap.length<=91)return _pa(x,y);
+ const S=Rsz(R),tx=Math.floor(x/TILE)-1,ty=Math.floor(y/TILE)-1;if(tx<0||ty<0||tx>=S.gw||ty>=S.gh)return null;return R.pmap[ty*S.gw+tx]}})(propAtPx);
+{const _wg=v7WalkGrid;v7WalkGrid=function(r){if(v16Sized(r)&&r.wgrid&&r.wgrid.length==Rsz(r).n)return new Uint8Array(r.wgrid);return _wg(r)}}
+// the older 13x7 helpers (smart-AI cover search, short path steps) still think in 13x7 tiles: give them the top-left 13x7 window of the real grid
+function v16Win(g,gw){if(!g)return g;const o=new Uint8Array(91);for(let y=0;y<7;y++)for(let x=0;x<13;x++)o[y*13+x]=g[y*gw+x]||0;return o}
+function v16Narrow(fn){return function(){const R=GS.run&&GS.run.room;if(!v16Sized(R)||!R.sgrid||R.sgrid.length<=91)return fn.apply(this,arguments);
+ const gw=Rsz(R).gw,sg=R.sgrid,wg=R.wgrid;R.sgrid=v16Win(sg,gw);R.wgrid=wg&&v16Win(wg,gw);try{return fn.apply(this,arguments)}finally{R.sgrid=sg;R.wgrid=wg}}}
+// v0.10.17: pathStepTo/aiSmart now run at full room size in 9d-v017ai.js (v16Win/v16Narrow kept unused for reference)
+// never leave the player, an enemy or a pickup inside a solid tile after entering a room
+function v16Free(tx,ty,fp,maxR){const R=GS.run&&GS.run.room;const S=Rsz(R);const ok=(x,y)=>x>0&&y>0&&x<S.rw-1&&y<S.rh-1&&!solidAt(x,y,fp)&&!(typeof pitAt=='function'&&pitAt(x*TILE+8,y*TILE+8));
+ if(ok(tx,ty))return null;const seen=new Set([tx+','+ty]),q=[[tx,ty,0]];while(q.length){const[x,y,d]=q.shift();if(d>(maxR||12))break;for(const[dx,dy]of[[0,-1],[0,1],[-1,0],[1,0]]){const nx=x+dx,ny=y+dy,k=nx+','+ny;if(seen.has(k)||nx<0||ny<0||nx>=S.rw||ny>=S.rh)continue;seen.add(k);if(ok(nx,ny))return[nx,ny];q.push([nx,ny,d+1])}}return null}
+{const _er=enterRoom;enterRoom=function(id,from){_er(id,from);const run=GS.run;if(!run||!run.room)return;try{const R=run.room,P=run.P;
+ const fix=(o,fp)=>{const f=v16Free(Math.floor(o.x/TILE),Math.floor(o.y/TILE),fp);if(f){o.x=f[0]*TILE+8;o.y=f[1]*TILE+8;if(o===P){P.safeX=P.x;P.safeY=P.y}}};
+ if(P)fix(P,true);
+ for(const e of run.ents||[])if(!e.dead&&!e.boss&&!e.fly&&!e.ghost)fix(e,false);
+ for(const p of run.picks||[])if(!p.dead&&p.t!='slot')fix(p,true);
+ if(v16Sized(R))run.flowT=0}catch(e){console.warn('v16 spawn fix',e)}}}
+
+// ---- v0.10.17 big-room enemy AI: path steps, smart-AI cover/flank search and unstick use the room's real width + height ----
+// v0.10.16 fixed collision (sgrid/wgrid/pmap at gw x gh) but still handed pathStepTo/aiSmart a top-left 13x7 window, so smart enemies
+// outside that window never found cover and fell back to plain chasing. Classic 13x7 rooms keep the original code paths untouched.
+function v17Sized(R){return v16Sized(R)&&R.sgrid&&R.sgrid.length==Rsz(R).n}
+{const _ps=pathStepTo;pathStepTo=function(e,gx,gy){const R=GS.run&&GS.run.room;if(!v17Sized(R))return _ps(e,gx,gy);
+ const S=Rsz(R),W=S.gw,H=S.gh,g=(R.wgrid&&R.wgrid.length==S.n)?R.wgrid:R.sgrid;
+ const sx=clamp(Math.floor(e.x/TILE)-1,0,W-1),sy=clamp(Math.floor(e.y/TILE)-1,0,H-1);
+ if(sx==gx&&sy==gy){const tx=(gx+1)*TILE+8,ty=(gy+1)*TILE+8,a=Math.atan2(ty-e.y,tx-e.x),d=Math.hypot(tx-e.x,ty-e.y);return d<2?[0,0]:[Math.cos(a),Math.sin(a)]}
+ if(gx<0||gy<0||gx>=W||gy>=H)return flowDir(e);
+ const s0=sy*W+sx,goal=gy*W+gx,prev=new Int16Array(S.n).fill(-1),q=new Int16Array(S.n);let qh=0,qt=0;q[qt++]=s0;prev[s0]=s0;
+ while(qh<qt){const c=q[qh++];if(c==goal)break;const cx=c%W,cy=(c/W)|0;for(const[dx,dy]of[[0,-1],[0,1],[-1,0],[1,0]]){const nx=cx+dx,ny=cy+dy;if(nx<0||ny<0||nx>=W||ny>=H)continue;const i=ny*W+nx;if(prev[i]>=0||g[i])continue;prev[i]=c;q[qt++]=i}}
+ if(prev[goal]<0)return flowDir(e);let c=goal;while(prev[c]!=s0&&prev[c]!=c)c=prev[c];
+ const tx=(c%W+1)*TILE+8,ty=(((c/W)|0)+1)*TILE+8,a=Math.atan2(ty-e.y,tx-e.x);return[Math.cos(a),Math.sin(a)]}}
+// same scoring as the classic aiSmart; only the grid size changes (candidates also skip pits/missing tiles so a cover goal is always standable)
+function v17CoverPick(e,role,aAll){const run=GS.run,P=run.P,R=run.room,S=Rsz(R),W=S.gw,H=S.gh,g=R.sgrid,wg=(R.wgrid&&R.wgrid.length==S.n)?R.wgrid:g;
+ const etx=Math.floor(e.x/TILE)-1,ety=Math.floor(e.y/TILE)-1;let best=null,bs=-1e9;
+ // big rooms can hold sealed pockets (merged cells), so a candidate must be walkable from the enemy (BFS up to 12 steps)
+ const reach=new Uint8Array(S.n);{const sx=clamp(etx,0,W-1),sy=clamp(ety,0,H-1),q=[sy*W+sx],dist=new Uint8Array(S.n);reach[q[0]]=1;
+  for(let h=0;h<q.length;h++){const c=q[h],cx=c%W,cy=(c/W)|0;if(dist[c]>=12)continue;for(const[dx,dy]of[[0,-1],[0,1],[-1,0],[1,0]]){const nx=cx+dx,ny=cy+dy;if(nx<0||ny<0||nx>=W||ny>=H)continue;const i=ny*W+nx;if(reach[i]||wg[i])continue;reach[i]=1;dist[i]=dist[c]+1;q.push(i)}}}
+ for(let y=Math.max(0,ety-6);y<=Math.min(H-1,ety+6);y++)for(let x=Math.max(0,etx-6);x<=Math.min(W-1,etx+6);x++){const i=y*W+x;if(g[i]||wg[i]||!reach[i])continue;
+  const md=Math.abs(x-etx)+Math.abs(y-ety);if(md>6)continue;const px=(x+1)*TILE+8,py=(y+1)*TILE+8,d=Math.hypot(px-P.x,py-P.y);let s=-Math.abs(d-(role=='flank'?60:85))*.4-md*2;
+  let adj=false;for(const[dx,dy]of[[0,-1],[0,1],[-1,0],[1,0]]){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=W||ny>=H||g[ny*W+nx])adj=true}
+  const hidden=!los(px,py,P.x,P.y);if(role=='cover'&&hidden&&adj)s+=40;if(role=='cover'&&!hidden)s+=e.reload>0?-30:8;
+  if(role=='flank'){const a=Math.atan2(py-P.y,px-P.x);s+=Math.abs(Math.sin(angDiff(a,aAll)))*45;if(!hidden)s+=10}
+  if(d<34)s-=60;if(s>bs){bs=s;best=[x,y]}}
+ return best}
+{const _as=aiSmart;aiSmart=function(e,sp){const run=GS.run,R=run&&run.room;if(!v17Sized(R))return _as(e,sp);const P=run.P;
+ const see=los(e.x,e.y,P.x,P.y);if(see&&!e.spotted){e.spotted=1;say(e,'spot')}
+ if(e.reload>0){e.reload--;if(e.reload==0)e.burst=0}
+ e.think=(e.think||0)-1;if(e.think<=0||!e.goal){e.think=45+FX.int(40);const allies=run.ents.filter(o=>!o.dead&&ENEMIES[o.t]&&ENEMIES[o.t].ai=='smart');const idx=allies.indexOf(e);const role=e.reload>0?'cover':(idx%2?'flank':'cover');
+  let cxA=0,cyA=0;for(const o of allies){cxA+=o.x;cyA+=o.y}cxA/=allies.length||1;cyA/=allies.length||1;const aAll=Math.atan2(cyA-P.y,cxA-P.x);
+  const best=v17CoverPick(e,role,aAll);const changed=!e.goal||!best||e.goal[0]!=best[0]||e.goal[1]!=best[1];e.goal=best;if(changed&&best&&FX()<.5)say(e,role)}
+ let[mx,my]=e.goal?pathStepTo(e,e.goal[0],e.goal[1]):flowDir(e);e.moving=Math.abs(mx)+Math.abs(my)>.1;
+ if(see&&!e.reload&&e.cd<=0){e.fireT=(e.fireT||0)+1;mx*=.25;my*=.25;if(e.fireT%9==1){const lead=10,ax=P.x+P.vx*lead,ay=P.y+P.vy*lead,a=Math.atan2(ay-e.y,ax-e.x);ebullet(e.x,e.y,Math.cos(a)*1.9,Math.sin(a)*1.9,{col:e.t=='sock'?'#f4f1e8':'#3a4f9a',r:2.5});SFX.shoot(.8);e.burst=(e.burst||0)+1;
+   if(e.burst%3==0){e.cd=70+FX.int(40);e.fireT=0;if(e.burst>=6){e.reload=110;say(e,'reload');e.think=0}}}}
+ return[mx*sp,my*sp]}}
+// freePx (unsticks flying enemies + pickups) searched only the 15x9 classic box; search the whole sized room instead
+{const _fp=freePx;freePx=function(x,y){const R=GS.run&&GS.run.room;if(!v17Sized(R))return _fp(x,y);const S=Rsz(R),RW2=S.rw,RH2=S.rh;
+ const ok=(tx,ty)=>!solidAt(tx,ty,true)&&!pitCell(tx-1,ty-1);const tx=Math.floor(x/TILE),ty=Math.floor(y/TILE);if(ok(tx,ty))return null;
+ const q=[[tx,ty]],seen=new Set([ty*RW2+tx]);while(q.length){const[cx,cy]=q.shift();for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=cx+dx,ny=cy+dy;if(nx<1||ny<1||nx>=RW2-1||ny>=RH2-1||seen.has(ny*RW2+nx))continue;seen.add(ny*RW2+nx);if(ok(nx,ny))return[nx*TILE+8,ny*TILE+8];q.push([nx,ny])}}return null}}
+// direct chase (line of sight) in big rooms needs a clear, walkable lane for the whole body: long sightlines otherwise snag enemies on
+// rock corners or walk them into pits (bullets see over pits). Without such a lane they follow the flow field instead (classic rooms unchanged)
+function v17Lane(R,ax,ay,bx,by,r){const S=Rsz(R),W=S.gw,H=S.gh,g=(R.wgrid&&R.wgrid.length==S.n)?R.wgrid:R.sgrid,d=Math.hypot(bx-ax,by-ay)||1,ox=-(by-ay)/d*r,oy=(bx-ax)/d*r,n=Math.ceil(d/4);
+ for(const k of[0,1,-1]){const x0=ax+ox*k,y0=ay+oy*k,x1=bx+ox*k,y1=by+oy*k;for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,y=y0+(y1-y0)*i/n,tx=Math.floor(x/TILE)-1,ty=Math.floor(y/TILE)-1;
+  if(tx<0||ty<0||tx>=W||ty>=H||g[ty*W+tx]||v7MissingTile(R,tx,ty))return false}}return true}
+{const _fd=flowDir;flowDir=function(e){const R=GS.run&&GS.run.room;if(!v17Sized(R))return _fd(e);const _l=los,r=(e.r||5)+1;
+ los=function(ax,ay,bx,by){return _l(ax,ay,bx,by)&&v17Lane(R,ax,ay,bx,by,r)};
+ try{return _fd(e)}finally{los=_l}}}
+
+</script></body></html>
