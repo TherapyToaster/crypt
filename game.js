@@ -5,7 +5,7 @@
 // Game logic runs in a small logical space (LW x 180); v0.8 renders it into an HD (4x) pixel buffer (960x576 for a 240x144 room) so sprites/tiles get
 // four times the pixel density of the logical view, then scales that up nearest-neighbour onto the screen canvas. Holder cosmetics / wallet code: none (see design doc, "Later").
 // =====================================================================================================
-const VERSION='0.10.24';
+const VERSION='0.10.25';
 const LH=180,TILE=16,RW=15,RH=9,RPW=RW*TILE,RPH=RH*TILE; // room = 15x9 tiles incl. walls (13x7 floor)
 let LW=320,ROOMX=40,ROOMY=32;
 const cv=document.getElementById('c'),cx=cv.getContext('2d');
@@ -1634,16 +1634,7 @@ function v5Decorate(F,floor){const FR=RNG(hash(F.seed+':v5:'+floor));
   for(const t of r.traps||[]){if(t.x<0||t.y<0||t.x>12||t.y>6)errs.push('trap oob '+r.id);if(r.pits&&r.pits[t.y*13+t.x]&&t.k!='turret')errs.push('trap in pit '+r.id)}}
  return errs}}
 
-const NFT_CELL=48;
-const NFT_ATLAS={w:384,h:288,cols:8,rows:6,n:47};
-const NFT_PIECES=[{id:'overload',i:0,x:0,y:0,g:'overload',k:'base',anim:0},{id:'overload-tl',i:1,x:48,y:0,g:'overload',k:'crop',anim:0},{id:'overload-crown',i:2,x:96,y:0,g:'overload',k:'crop',anim:0},{id:'overload-br',i:3,x:144,y:0,g:'overload',k:'crop',anim:0},{id:'overload-mid',i:4,x:192,y:0,g:'overload',k:'crop',anim:0},{id:'portrait',i:5,x:240,y:0,g:'portrait',k:'base',anim:1},{id:'neon',i:6,x:288,y:0,g:'neon',k:'base',anim:1},{id:'neon-zoom',i:7,x:336,y:0,g:'neon',k:'crop',anim:0},{id:'pop',i:8,x:0,y:48,g:'pop',k:'base',anim:0},{id:'pop-tl',i:9,x:48,y:48,g:'pop',k:'crop',anim:0},{id:'pop-tr',i:10,x:96,y:48,g:'pop',k:'crop',anim:0},{id:'pop-bl',i:11,x:144,y:48,g:'pop',k:'crop',anim:0},{id:'pop-br',i:12,x:192,y:48,g:'pop',k:'crop',anim:0},{id:'red',i:13,x:240,y:48,g:'red',k:'base',anim:0},{id:'red-zoom',i:14,x:288,y:48,g:'red',k:'crop',anim:0},{id:'thermal',i:15,x:336,y:48,g:'thermal',k:'base',anim:0},{id:'vcr',i:16,x:0,y:96,g:'vcr',k:'base',anim:1},{id:'wall-red',i:17,x:48,y:96,g:'wallred',k:'base',anim:0},{id:'toasty75',i:18,x:96,y:96,g:'toasty',k:'base',anim:0},{id:'overload-dither',i:19,x:144,y:96,g:'overload',k:'dither',anim:0},{id:'portrait-dither',i:20,x:192,y:96,g:'portrait',k:'dither',anim:0},{id:'neon-dither',i:21,x:240,y:96,g:'neon',k:'dither',anim:0},{id:'red-dither',i:22,x:288,y:96,g:'red',k:'dither',anim:0},{id:'pop-pix',i:23,x:336,y:96,g:'pop',k:'pixel',anim:0},{id:'thermal-pix',i:24,x:0,y:144,g:'thermal',k:'pixel',anim:0},{id:'portrait-glitch',i:25,x:48,y:144,g:'portrait',k:'glitch',anim:1},{id:'neon-glitch',i:26,x:96,y:144,g:'neon',k:'glitch',anim:1},{id:'vcr-glitch',i:27,x:144,y:144,g:'vcr',k:'glitch',anim:1},{id:'overload-glitch',i:28,x:192,y:144,g:'overload',k:'glitch',anim:1},{id:'red-glitch',i:29,x:240,y:144,g:'red',k:'glitch',anim:1},{id:'overload-thermo',i:30,x:288,y:144,g:'overload',k:'thermal',anim:0},{id:'portrait-thermo',i:31,x:336,y:144,g:'portrait',k:'thermal',anim:0},{id:'toasty75-thermo',i:32,x:0,y:192,g:'toasty',k:'thermal',anim:0},{id:'portrait-cyan',i:33,x:48,y:192,g:'portrait',k:'palette',anim:0},{id:'red-blood',i:34,x:96,y:192,g:'red',k:'palette',anim:0},{id:'toasty75-toast',i:35,x:144,y:192,g:'toasty',k:'palette',anim:0},{id:'neon-zoom-pyrite',i:36,x:192,y:192,g:'neon',k:'palette',anim:0},{id:'portrait-neg',i:37,x:240,y:192,g:'portrait',k:'invert',anim:0},{id:'red-hue',i:38,x:288,y:192,g:'red',k:'hue',anim:0},{id:'pop-grid2',i:39,x:336,y:192,g:'pop',k:'grid',anim:0},{id:'pop-grid3',i:40,x:0,y:240,g:'pop',k:'grid',anim:0},{id:'portrait-burnt',i:41,x:48,y:240,g:'portrait',k:'burnt',anim:0},{id:'vcr-burnt',i:42,x:96,y:240,g:'vcr',k:'burnt',anim:0},{id:'red-torn',i:43,x:144,y:240,g:'red',k:'torn',anim:0},{id:'thermal-mirror',i:44,x:192,y:240,g:'thermal',k:'mirror',anim:0},{id:'wall-red2',i:45,x:240,y:240,g:'wallred',k:'crop',anim:0},{id:'vcr-zoom',i:46,x:288,y:240,g:'vcr',k:'crop',anim:1}];
-// ---- v0.6 data: skull NFT wall atlas, effects quality, smoke caps ----
-const NFT_TINT={toast:'#e08a20',butter:'#f6d36b',glitch:'#00f0ff',pyrite:'#d8c050',void:'#7a2cff',blood:'#ff2045'};
-const NFT_THEME_TINT={1:'toast',2:'glitch',3:'butter',4:'toast',5:'pyrite',hub:null};
-const NFT_IMG=new Image();let NFT_READY=0,NFT_ERR=0;
-NFT_IMG.onload=()=>{NFT_READY=1};NFT_IMG.onerror=()=>{NFT_ERR=1};
-try{NFT_IMG.src='assets/nft-atlas.webp?v='+VERSION}catch(e){NFT_ERR=1}
-function nftPiece(id){if(id==null)return null;if(typeof id==='number')return NFT_PIECES[id]||null;return NFT_PIECES.find(p=>p.id==id)||null}
+// ---- v0.6 data: effects quality, smoke caps (v0.10.25: wall pictures removed) ----
 function fxHi(){return SAVE.set.fxq!==0&&SAVE.set.fxq!=='lo'}
 function v6Cap(k){
   const hi=fxHi();
@@ -1664,35 +1655,9 @@ function artHitsDoor(a,doors){for(const d of Object.keys(doors||{}))if(rectsHit(
 function artHitsList(a,list,pad=3){for(const o of list||[])if(rectsHit(a,o,pad))return o;return null}
 const FOG_COL={1:'#6a5a40',2:'#4a2a6a',3:'#8a7a50',4:'#6a3a20',5:'#1a4a30',hub:'#1a3a38'};
 
-// ---- v0.6 generation: seeded NFT wall art + steam vents, never covering doors ----
+// ---- v0.6 generation: steam vents (v0.10.25: wall pictures removed; rooms keep an empty art list) ----
 function v6Avoid(room){const o={};for(const d in (room.doors||{}))o[d]=room.doors[d];for(const d in (room.secretDoors||{}))o[d]=room.secretDoors[d];return o}
-function v6PlaceArt(room,hub){
-  if(!room||!NFT_PIECES||!NFT_PIECES.length)return room&&(room.art=room.art||[]),room&&room.art;
-  const R=RNG(hash((room.seed||1)+':v6art'));
-  const avoid=v6Avoid(room),art=[],used=[];
-  const tryPut=(a)=>{if(a.x<1||a.y<0||a.x+a.w>RPW-1||a.y+a.h>RPH-2)return 0;if(artHitsDoor(a,avoid))return 0;if(artHitsList(a,used,4))return 0;art.push(a);used.push(a);return 1};
-  const pick=()=>NFT_PIECES[R.int(NFT_PIECES.length)];
-  const style=pc=>{const torn=R.chance(.16),tilt=R.chance(.22)?(R()-.5)*.2:0,flip=R.chance(.12);
-    const frame=torn?R.pick(['torn','tape']):R.pick(['wood','gold','chrome','tape','iron']);
-    const tint=R.chance(.3)?R.pick(['toast','butter','glitch','pyrite']):null;
-    return {id:pc.id,torn,tilt,flip,frame,tint,anim:pc.anim||0}};
-  if(hub||room.kind=='hub'){
-    const slots=[[6,44,16,24,'w'],[218,44,16,24,'e'],[24,18,20,16,'n'],[186,18,20,16,'n']];
-    const seen=new Set();
-    for(const[x,y,w,h,wall] of slots){let pc=pick(),g=0;while(seen.has(pc.id)&&g++<40)pc=pick();seen.add(pc.id);const s=style(pc);tryPut({...s,x,y,w,h,wall,gallery:1})}
-    room.art=art;return art}
-  const n=room.kind=='shop'||room.kind=='treasure'?2:room.kind=='secret'?2:2+R.int(3);
-  const bands=[[20,36],[50,78],[162,190],[208,226]];
-  if(!room.doors||room.doors.n==null)bands.splice(2,0,[100,140]);
-  // shuffle bands
-  for(let i=bands.length-1;i>0;i--){const j=R.int(i+1),[a,b]=[bands[i],bands[j]];bands[i]=b;bands[j]=a}
-  let placed=0;
-  for(const[lo,hi] of bands){if(placed>=n)break;const pc=pick(),s=style(pc),w=16+R.int(10),h=14+R.int(6),x=lo+R.int(Math.max(1,hi-lo-w)),y=2+R.int(3);
-    if(tryPut({...s,x,y,w,h,wall:'n'}))placed++}
-  if(R.chance(.55)&&room.kind!='start'){
-    const wall=R.chance(.5)?'w':'e',w=12+R.int(4),h=18+R.int(8),x=wall=='w'?2:RPW-2-w,y=R.chance(.5)?22+R.int(18):92+R.int(12),pc=pick(),s=style(pc);
-    tryPut({...s,x,y,w,h,wall})}
-  room.art=art;return art}
+function v6PlaceArt(room,hub){if(!room)return;room.art=[];return room.art}
 function v6PlaceVents(room){
   if(!room||room.kind=='hub')return room&&(room.vents=room.vents||[]),room&&room.vents;
   const R=RNG(hash((room.seed||1)+':vent')),n=R.chance(.55)?1+R.int(2):0,vents=[],g=room.grid,pits=room.pits;
@@ -1705,7 +1670,6 @@ function v6PlaceVents(room){
 function v6Decorate(F){if(!F||!F.rooms)return F;for(const r of F.rooms){if(r.hidden)continue;v6PlaceArt(r,0);v6PlaceVents(r)}return F}
 function v6DecorateHub(room){v6PlaceArt(room,1);room.vents=room.vents||[{x:56,y:18,k:'chimney'},{x:70,y:18,k:'steam'}];return room}
 {const _gf=genFloor;genFloor=function(seed,floor,pool,used){const F=_gf(seed,floor,pool,used);v6Decorate(F);return F}}
-function setArt(list){const R=GS.run&&GS.run.room;if(!R)return;R.art=(list||[]).map(a=>{if(Array.isArray(a)){const pc=NFT_PIECES[a[0]]||NFT_PIECES[0];return {id:typeof a[0]==='string'?a[0]:pc.id,x:a[1],y:a[2],w:a[3]||18,h:a[4]||16,wall:a[5]||'n',frame:a[6]||'wood',tilt:0,torn:0,flip:0,tint:null,anim:pc&&pc.anim||0}}return {...a}})}
 function setVents(list){const R=GS.run&&GS.run.room;if(!R)return;R.vents=(list||[]).map(v=>Array.isArray(v)?{x:v[0],y:v[1],k:v[2]||'steam'}:{...v})}
 
 // ---- v0.7 data: Isaac-style room shapes, pit styles, keys/bombs, deals, curses, transformations ----
@@ -2185,11 +2149,6 @@ function v9BuildMirrorFloor(F,seed,floor){const rooms=F.rooms.map((r,i)=>{const 
  if(floor==v9MirrorFloorN(seed))v9PlaceMirror(F,floor,seed);
  const FR=RNG(hash(seed+':spice:'+floor));v9SpiceMini(F,floor,FR);
  return F}}
-
-// ---- v0.10 wall art data (generated by tools/wallart_select.py from gif-pack-2026-11-29/gifs.csv; do not hand-edit) ----
-const WA_CELL=96;
-const WA_PIECES=[{"id":"wa000","f":"wa000.webp","n":24,"ms":140,"name":"GLITCHED SKULLZ #011","col":"G̷L̷I̷T̷C̷H̷E̷D S̷K̷U̷L̷L̷Z⚡💀 by 〽️®️Ƭᴏᴀ𝙎ᴛʏ🎭","own":1,"by":"Coty Lake","chain":"ethereum"},{"id":"wa001","f":"wa001.webp","n":24,"ms":140,"name":"GLITCHED SKULLZ #013","col":"G̷L̷I̷T̷C̷H̷E̷D S̷K̷U̷L̷L̷Z⚡💀 by 〽️®️Ƭᴏᴀ𝙎ᴛʏ🎭","own":1,"by":"Coty Lake","chain":"ethereum"},{"id":"wa002","f":"wa002.webp","n":24,"ms":140,"name":"GLITCHED SKULLZ #036","col":"G̷L̷I̷T̷C̷H̷E̷D S̷K̷U̷L̷L̷Z⚡💀 by 〽️®️Ƭᴏᴀ𝙎ᴛʏ🎭","own":1,"by":"Coty Lake","chain":"ethereum"},{"id":"wa003","f":"wa003.webp","n":24,"ms":140,"name":"GLITCHED SKULLZ #054","col":"G̷L̷I̷T̷C̷H̷E̷D S̷K̷U̷L̷L̷Z⚡💀 by 〽️®️Ƭᴏᴀ𝙎ᴛʏ🎭","own":1,"by":"Coty Lake","chain":"ethereum"},{"id":"wa004","f":"wa004.webp","n":24,"ms":140,"name":"GLITCHED SKULLZ #058","col":"G̷L̷I̷T̷C̷H̷E̷D S̷K̷U̷L̷L̷Z⚡💀 by 〽️®️Ƭᴏᴀ𝙎ᴛʏ🎭","own":1,"by":"Coty Lake","chain":"ethereum"},{"id":"wa005","f":"wa005.webp","n":24,"ms":140,"name":"GLITCHED SKULLZ #070","col":"G̷L̷I̷T̷C̷H̷E̷D S̷K̷U̷L̷L̷Z⚡💀 by 〽️®️Ƭᴏᴀ𝙎ᴛʏ🎭","own":1,"by":"Coty Lake","chain":"ethereum"},{"id":"wa006","f":"wa006.webp","n":24,"ms":140,"name":"GLITCHED SKULLZ #075","col":"G̷L̷I̷T̷C̷H̷E̷D S̷K̷U̷L̷L̷Z⚡💀 by 〽️®️Ƭᴏᴀ𝙎ᴛʏ🎭","own":1,"by":"Coty Lake","chain":"ethereum"},{"id":"wa007","f":"wa007.webp","n":24,"ms":140,"name":"GLITCHED SKULLZ #079","col":"G̷L̷I̷T̷C̷H̷E̷D S̷K̷U̷L̷L̷Z⚡💀 by 〽️®️Ƭᴏᴀ𝙎ᴛʏ🎭","own":1,"by":"Coty Lake","chain":"ethereum"},{"id":"wa008","f":"wa008.webp","n":24,"ms":140,"name":"GLITCHED SKULLZ #088","col":"G̷L̷I̷T̷C̷H̷E̷D S̷K̷U̷L̷L̷Z⚡💀 by 〽️®️Ƭᴏᴀ𝙎ᴛʏ🎭","own":1,"by":"Coty Lake","chain":"ethereum"},{"id":"wa009","f":"wa009.webp","n":24,"ms":125,"name":"Mr. Toasty Skullz","col":"Mr. Toasty's Skullz","own":1,"by":"Coty Lake","chain":"ethereum"},{"id":"wa019","f":"wa019.webp","n":9,"ms":40,"name":"#4","col":"Dancing in Thoughts","own":0,"by":"Dancing in Thoughts","chain":"ethereum"},{"id":"wa020","f":"wa020.webp","n":12,"ms":40,"name":"#5","col":"Dancing in Thoughts","own":0,"by":"Dancing in Thoughts","chain":"ethereum"},{"id":"wa021","f":"wa021.webp","n":13,"ms":40,"name":"#6","col":"Dancing in Thoughts","own":0,"by":"Dancing in Thoughts","chain":"ethereum"},{"id":"wa023","f":"wa023.webp","n":21,"ms":40,"name":"Towards Immortality","col":"Dancing in Thoughts","own":0,"by":"Dancing in Thoughts","chain":"ethereum"},{"id":"wa024","f":"wa024.webp","n":24,"ms":70,"name":"SIGNAL LOST","col":"DEATH IS A GLITCH","own":0,"by":"DEATH IS A GLITCH","chain":"ethereum"},{"id":"wa030","f":"wa030.webp","n":7,"ms":40,"name":"°• FLΛKΞ •°","col":"DRK☠ΞVʘ","own":0,"by":"DRK☠ΞVʘ","chain":"ethereum"},{"id":"wa031","f":"wa031.webp","n":24,"ms":150,"name":"⁒░ HΥSTΞЯICΛL ░⁒","col":"DRK☠ΞVʘ","own":0,"by":"DRK☠ΞVʘ","chain":"ethereum"},{"id":"wa032","f":"wa032.webp","n":24,"ms":40,"name":"⁜ 𝚯UTRΛGΞ ⁜","col":"DRK☠ΞVʘ","own":0,"by":"DRK☠ΞVʘ","chain":"ethereum"},{"id":"wa033","f":"wa033.webp","n":24,"ms":40,"name":"⚖• FЯΛ⁝L •⚖","col":"DRK☠ΞVʘ","own":0,"by":"DRK☠ΞVʘ","chain":"ethereum"},{"id":"wa034","f":"wa034.webp","n":18,"ms":40,"name":"❖ FOLD ❖","col":"DRK☠ΞVʘ","own":0,"by":"DRK☠ΞVʘ","chain":"ethereum"},{"id":"wa035","f":"wa035.webp","n":6,"ms":40,"name":"⟦Ξ⟧ ILLUSIʘN ⟦Ξ⟧","col":"DRK☠ΞVʘ","own":0,"by":"DRK☠ΞVʘ","chain":"ethereum"},{"id":"wa036","f":"wa036.webp","n":21,"ms":40,"name":"⟨⟩ ALTΞR ⟨⟩","col":"DRK☠ΞVʘ","own":0,"by":"DRK☠ΞVʘ","chain":"ethereum"},{"id":"wa037","f":"wa037.webp","n":24,"ms":40,"name":"⦳ ONLINΞ ⦳","col":"DRK☠ΞVʘ","own":0,"by":"DRK☠ΞVʘ","chain":"ethereum"},{"id":"wa038","f":"wa038.webp","n":24,"ms":112,"name":"⧉≋ INUNDΛTΞ ≋⧉","col":"DRK☠ΞVʘ","own":0,"by":"DRK☠ΞVʘ","chain":"ethereum"},{"id":"wa039","f":"wa039.webp","n":4,"ms":60,"name":"Erternal Overlimit 24 hours","col":"ENDS","own":0,"by":"ENDS","chain":"ethereum"},{"id":"wa041","f":"wa041.webp","n":7,"ms":100,"name":"Ap3x","col":"I-GL1TCH3D","own":0,"by":"I-GL1TCH3D","chain":"ethereum"},{"id":"wa046","f":"wa046.webp","n":24,"ms":50,"name":"The Broken Signal","col":"NYLVIQUE","own":0,"by":"NYLVIQUE","chain":"ethereum"},{"id":"wa048","f":"wa048.webp","n":12,"ms":40,"name":"that dip took my only stage","col":"OPEN SCOURGE","own":0,"by":"OPEN SCOURGE","chain":"ethereum"},{"id":"wa061","f":"wa061.webp","n":7,"ms":80,"name":"REQUIEM (418)","col":"REQUIEM","own":0,"by":"scamart.eth","chain":"ethereum","art":"scamart.eth"},{"id":"wa062","f":"wa062.webp","n":8,"ms":90,"name":"REQUIEM (419)","col":"REQUIEM","own":0,"by":"scamart.eth","chain":"ethereum","art":"scamart.eth"},{"id":"wa063","f":"wa063.webp","n":9,"ms":80,"name":"REQUIEM (420)","col":"REQUIEM","own":0,"by":"scamart.eth","chain":"ethereum","art":"scamart.eth"},{"id":"wa064","f":"wa064.webp","n":8,"ms":80,"name":"REQUIEM (421)","col":"REQUIEM","own":0,"by":"scamart.eth","chain":"ethereum","art":"scamart.eth"},{"id":"wa065","f":"wa065.webp","n":8,"ms":80,"name":"REQUIEM (422)","col":"REQUIEM","own":0,"by":"scamart.eth","chain":"ethereum","art":"scamart.eth"},{"id":"wa066","f":"wa066.webp","n":8,"ms":90,"name":"REQUIEM (423)","col":"REQUIEM","own":0,"by":"scamart.eth","chain":"ethereum","art":"scamart.eth"},{"id":"wa067","f":"wa067.webp","n":8,"ms":80,"name":"REQUIEM (424)","col":"REQUIEM","own":0,"by":"scamart.eth","chain":"ethereum","art":"scamart.eth"},{"id":"wa071","f":"wa071.webp","n":16,"ms":40,"name":"Bones Dont Sleep","col":"Skull Dynasty","own":0,"by":"Skull Dynasty","chain":"ethereum"},{"id":"wa072","f":"wa072.webp","n":9,"ms":100,"name":"𝔖𝔞𝔦𝔫𝔱 𝔬𝔣 𝔉𝔞𝔩𝔩𝔢𝔫 𝔄𝔫𝔤𝔢𝔩𝔰","col":"Skulls Of Life","own":0,"by":"Skulls Of Life","chain":"ethereum"},{"id":"wa075","f":"wa075.webp","n":24,"ms":145,"name":"Unsaid Thoughts #1","col":"Unsaid Thoughts","own":0,"by":"Unsaid Thoughts","chain":"ethereum"},{"id":"wa076","f":"wa076.webp","n":24,"ms":145,"name":"Unsaid Thoughts #108","col":"Unsaid Thoughts","own":0,"by":"Unsaid Thoughts","chain":"ethereum"},{"id":"wa077","f":"wa077.webp","n":24,"ms":145,"name":"Unsaid Thoughts #14","col":"Unsaid Thoughts","own":0,"by":"Unsaid Thoughts","chain":"ethereum"},{"id":"wa078","f":"wa078.webp","n":24,"ms":145,"name":"Unsaid Thoughts #15","col":"Unsaid Thoughts","own":0,"by":"Unsaid Thoughts","chain":"ethereum"},{"id":"wa079","f":"wa079.webp","n":24,"ms":145,"name":"Unsaid Thoughts #23","col":"Unsaid Thoughts","own":0,"by":"Unsaid Thoughts","chain":"ethereum"},{"id":"wa080","f":"wa080.webp","n":24,"ms":145,"name":"Unsaid Thoughts #28","col":"Unsaid Thoughts","own":0,"by":"Unsaid Thoughts","chain":"ethereum"},{"id":"wa081","f":"wa081.webp","n":24,"ms":145,"name":"Unsaid Thoughts #30","col":"Unsaid Thoughts","own":0,"by":"Unsaid Thoughts","chain":"ethereum"},{"id":"wa082","f":"wa082.webp","n":24,"ms":145,"name":"Unsaid Thoughts #34","col":"Unsaid Thoughts","own":0,"by":"Unsaid Thoughts","chain":"ethereum"},{"id":"wa083","f":"wa083.webp","n":24,"ms":145,"name":"Unsaid Thoughts #37","col":"Unsaid Thoughts","own":0,"by":"Unsaid Thoughts","chain":"ethereum"},{"id":"wa084","f":"wa084.webp","n":24,"ms":145,"name":"Unsaid Thoughts #38","col":"Unsaid Thoughts","own":0,"by":"Unsaid Thoughts","chain":"ethereum"},{"id":"wa085","f":"wa085.webp","n":24,"ms":145,"name":"Unsaid Thoughts #4","col":"Unsaid Thoughts","own":0,"by":"Unsaid Thoughts","chain":"ethereum"},{"id":"wa086","f":"wa086.webp","n":24,"ms":145,"name":"Unsaid Thoughts #56","col":"Unsaid Thoughts","own":0,"by":"Unsaid Thoughts","chain":"ethereum"},{"id":"wa087","f":"wa087.webp","n":24,"ms":145,"name":"Unsaid Thoughts #57","col":"Unsaid Thoughts","own":0,"by":"Unsaid Thoughts","chain":"ethereum"},{"id":"wa088","f":"wa088.webp","n":24,"ms":145,"name":"Unsaid Thoughts #58","col":"Unsaid Thoughts","own":0,"by":"Unsaid Thoughts","chain":"ethereum"},{"id":"wa089","f":"wa089.webp","n":24,"ms":145,"name":"Unsaid Thoughts #60","col":"Unsaid Thoughts","own":0,"by":"Unsaid Thoughts","chain":"ethereum"},{"id":"wa090","f":"wa090.webp","n":24,"ms":145,"name":"Unsaid Thoughts #66","col":"Unsaid Thoughts","own":0,"by":"Unsaid Thoughts","chain":"ethereum"},{"id":"wa091","f":"wa091.webp","n":24,"ms":145,"name":"Unsaid Thoughts #7","col":"Unsaid Thoughts","own":0,"by":"Unsaid Thoughts","chain":"ethereum"},{"id":"wa092","f":"wa092.webp","n":24,"ms":145,"name":"Unsaid Thoughts #70","col":"Unsaid Thoughts","own":0,"by":"Unsaid Thoughts","chain":"ethereum"},{"id":"wa093","f":"wa093.webp","n":24,"ms":145,"name":"Unsaid Thoughts #72","col":"Unsaid Thoughts","own":0,"by":"Unsaid Thoughts","chain":"ethereum"},{"id":"wa094","f":"wa094.webp","n":24,"ms":145,"name":"Unsaid Thoughts #78","col":"Unsaid Thoughts","own":0,"by":"Unsaid Thoughts","chain":"ethereum"},{"id":"wa095","f":"wa095.webp","n":24,"ms":145,"name":"Unsaid Thoughts #83","col":"Unsaid Thoughts","own":0,"by":"Unsaid Thoughts","chain":"ethereum"},{"id":"wa096","f":"wa096.webp","n":24,"ms":145,"name":"Unsaid Thoughts #91","col":"Unsaid Thoughts","own":0,"by":"Unsaid Thoughts","chain":"ethereum"},{"id":"wa098","f":"wa098.webp","n":6,"ms":100,"name":"Momento Mori...So Make Art","col":"You're Gunna Die, Make More Art","own":0,"by":"You're Gunna Die, Make More Art","chain":"ethereum"},{"id":"wa099","f":"wa099.webp","n":24,"ms":86,"name":"ᴅᴀᴍᴀɢᴇʀ One","col":"ʜᴏᴍᴀɢᴇ ᴛᴏ xᴄᴏᴘʏ","own":0,"by":"ʜᴏᴍᴀɢᴇ ᴛᴏ xᴄᴏᴘʏ","chain":"ethereum"},{"id":"wa114","f":"wa114.webp","n":8,"ms":50,"name":"Dead Lisa","col":"hic et nunc","own":0,"by":"hic et nunc","chain":"tezos"},{"id":"wa117","f":"wa117.webp","n":18,"ms":40,"name":"Memento","col":"hic et nunc","own":0,"by":"hic et nunc","chain":"tezos"},{"id":"wa119","f":"wa119.webp","n":24,"ms":167,"name":"SKULL PEACE","col":"hic et nunc","own":0,"by":"hic et nunc","chain":"tezos"},{"id":"wa125","f":"wa125.webp","n":12,"ms":40,"name":"One Step From Chaos","col":"Just Failed Fantasy","own":0,"by":"Just Failed Fantasy","chain":"tezos"},{"id":"wa126","f":"wa126.webp","n":24,"ms":40,"name":"Still Here, Somehow","col":"Just Failed Fantasy","own":0,"by":"Just Failed Fantasy","chain":"tezos"},{"id":"wa127","f":"wa127.webp","n":10,"ms":100,"name":"Skull","col":"KING HATAN","own":0,"by":"KING HATAN","chain":"tezos"},{"id":"wa128","f":"wa128.webp","n":8,"ms":100,"name":"Year 2087","col":"Metaverse Cemetery","own":0,"by":"Metaverse Cemetery","chain":"tezos"},{"id":"wa137","f":"wa137.webp","n":24,"ms":167,"name":"Primal Decode #133","col":"Primal Decode","own":0,"by":"Primal Decode","chain":"tezos"},{"id":"wa142","f":"wa142.webp","n":24,"ms":472,"name":"STopic GL #7","col":"Skeletoptic","own":0,"by":"Skeletoptic","chain":"tezos"},{"id":"wa143","f":"wa143.webp","n":11,"ms":83,"name":"Urban","col":"Skeletoptic","own":0,"by":"Skeletoptic","chain":"tezos"},{"id":"wa144","f":"wa144.webp","n":3,"ms":100,"name":"Such skull # 12","col":"Skull","own":0,"by":"Skull","chain":"tezos"},{"id":"wa148","f":"wa148.webp","n":9,"ms":40,"name":"Money vs. Love","col":"Tezos Free Friday","own":0,"by":"Tezos Free Friday","chain":"tezos"},{"id":"wa149","f":"wa149.webp","n":24,"ms":40,"name":"Overdrawn Guy","col":"Tezos Free Friday","own":0,"by":"Tezos Free Friday","chain":"tezos"},{"id":"wa151","f":"wa151.webp","n":24,"ms":125,"name":"Skull","col":"The Vampire Collection","own":0,"by":"The Vampire Collection","chain":"tezos"},{"id":"wa154","f":"wa154.webp","n":12,"ms":100,"name":"rinse and repeat","col":"Unbounded","own":0,"by":"Unbounded","chain":"tezos"},{"id":"wa160","f":"wa160.webp","n":24,"ms":88,"name":"Memento Vivere.","col":"Raw Feelings of Glitch.","own":0,"by":"Raw Feelings of Glitch.","chain":"ethereum"},{"id":"wa162","f":"wa162.webp","n":8,"ms":40,"name":"I have no idea what I’m doing","col":"REMIKZ","own":0,"by":"REMIKZ","chain":"ethereum"},{"id":"wa163","f":"wa163.webp","n":10,"ms":50,"name":"Skull_10","col":"sixtysix","own":0,"by":"sixtysix","chain":"ethereum"},{"id":"wa169","f":"wa169.webp","n":20,"ms":50,"name":"illusions","col":"Bilen","own":0,"by":"Bilen","chain":"ethereum"},{"id":"wa170","f":"wa170.webp","n":16,"ms":40,"name":"⊙ ΞSSΞNCΞ ⊙","col":"DRK☠ΞVʘ","own":0,"by":"SoLjinN","chain":"ethereum","art":"SoLjinN"},{"id":"wa173","f":"wa173.webp","n":24,"ms":69,"name":"r.p.c","col":"Not: L1","own":0,"by":"Not: L1","chain":"ethereum"},{"id":"wa174","f":"wa174.webp","n":4,"ms":80,"name":"Burning","col":"VELKAR","own":0,"by":"VELKAR","chain":"ethereum"},{"id":"wa175","f":"wa175.webp","n":8,"ms":90,"name":"REQUIEM (426)","col":"REQUIEM","own":0,"by":"scamart.eth","chain":"ethereum","art":"scamart.eth"},{"id":"wa176","f":"wa176.webp","n":8,"ms":90,"name":"REQUIEM (427)","col":"REQUIEM","own":0,"by":"scamart.eth","chain":"ethereum","art":"scamart.eth"},{"id":"wa177","f":"wa177.webp","n":18,"ms":40,"name":"⁜⚬ PʘISʘN ⚬⁜","col":"DRK☠ΞVʘ","own":0,"by":"DRK☠ΞVʘ","chain":"ethereum"},{"id":"wa180","f":"wa180.webp","n":24,"ms":140,"name":"GLITCHED SKULLZ #037","col":"G̷L̷I̷T̷C̷H̷E̷D S̷K̷U̷L̷L̷Z⚡💀 by 〽️®️Ƭᴏᴀ𝙎ᴛʏ🎭","own":1,"by":"Coty Lake","chain":"ethereum"},{"id":"wa181","f":"wa181.webp","n":24,"ms":140,"name":"GLITCHED SKULLZ #027","col":"G̷L̷I̷T̷C̷H̷E̷D S̷K̷U̷L̷L̷Z⚡💀 by 〽️®️Ƭᴏᴀ𝙎ᴛʏ🎭","own":1,"by":"Coty Lake","chain":"ethereum"},{"id":"wa182","f":"wa182.webp","n":24,"ms":140,"name":"GLITCHED SKULLZ #081","col":"G̷L̷I̷T̷C̷H̷E̷D S̷K̷U̷L̷L̷Z⚡💀 by 〽️®️Ƭᴏᴀ𝙎ᴛʏ🎭","own":1,"by":"Coty Lake","chain":"ethereum"},{"id":"wa183","f":"wa183.webp","n":24,"ms":140,"name":"GLITCHED SKULLZ #064","col":"G̷L̷I̷T̷C̷H̷E̷D S̷K̷U̷L̷L̷Z⚡💀 by 〽️®️Ƭᴏᴀ𝙎ᴛʏ🎭","own":1,"by":"Coty Lake","chain":"ethereum"},{"id":"wa187","f":"wa187.webp","n":8,"ms":90,"name":"Not in Control","col":"Digital Art","own":0,"by":"Digital Art","chain":"ethereum"},{"id":"wa192","f":"wa192.webp","n":9,"ms":60,"name":"Crimson Static Revenant","col":"Pixeltopia","own":0,"by":"XYZ_Madness","chain":"tezos","art":"XYZ_Madness"},{"id":"wa193","f":"wa193.webp","n":24,"ms":57,"name":"Despair.","col":"Heathens.","own":0,"by":"Grims.","chain":"tezos","art":"Grims."},{"id":"wa195","f":"wa195.webp","n":16,"ms":40,"name":"The Quiet Between Us","col":"Just Failed Fantasy","own":0,"by":"failure001.tez","chain":"tezos","art":"failure001.tez"},{"id":"wa196","f":"wa196.webp","n":24,"ms":140,"name":"GLITCHED SKULLZ #028","col":"G̷L̷I̷T̷C̷H̷E̷D S̷K̷U̷L̷L̷Z⚡💀 by 〽️®️Ƭᴏᴀ𝙎ᴛʏ🎭","own":1,"by":"Coty Lake","chain":"ethereum"},{"id":"wa197","f":"wa197.webp","n":4,"ms":120,"name":"Wings of the Static Soul","col":"Chromatown","own":0,"by":"Chromatown","chain":"ethereum"},{"id":"wa202","f":"wa202.webp","n":24,"ms":140,"name":"GLITCHED SKULLZ #094","col":"G̷L̷I̷T̷C̷H̷E̷D S̷K̷U̷L̷L̷Z⚡💀 by 〽️®️Ƭᴏᴀ𝙎ᴛʏ🎭","own":1,"by":"Coty Lake","chain":"ethereum"},{"id":"wa211","f":"wa211.webp","n":24,"ms":140,"name":"GLITCHED SKULLZ #008","col":"G̷L̷I̷T̷C̷H̷E̷D S̷K̷U̷L̷L̷Z⚡💀 by 〽️®️Ƭᴏᴀ𝙎ᴛʏ🎭","own":1,"by":"Coty Lake","chain":"ethereum"},{"id":"wa212","f":"wa212.webp","n":24,"ms":140,"name":"GLITCHED SKULLZ #012","col":"G̷L̷I̷T̷C̷H̷E̷D S̷K̷U̷L̷L̷Z⚡💀 by 〽️®️Ƭᴏᴀ𝙎ᴛʏ🎭","own":1,"by":"Coty Lake","chain":"ethereum"},{"id":"wa213","f":"wa213.webp","n":24,"ms":140,"name":"GLITCHED SKULLZ #076","col":"G̷L̷I̷T̷C̷H̷E̷D S̷K̷U̷L̷L̷Z⚡💀 by 〽️®️Ƭᴏᴀ𝙎ᴛʏ🎭","own":1,"by":"Coty Lake","chain":"ethereum"},{"id":"wa217","f":"wa217.webp","n":3,"ms":80,"name":"Together Alone","col":"What We Burn","own":0,"by":"What We Burn","chain":"ethereum"},{"id":"wa219","f":"wa219.webp","n":24,"ms":70,"name":"ETERNAL ERROR","col":"DEATH IS A GLITCH","own":0,"by":"DEATH IS A GLITCH","chain":"ethereum"},{"id":"wa221","f":"wa221.webp","n":24,"ms":83,"name":"⚡︎ BЯΛINSTOЯM ⚡︎","col":"DRK☠ΞVʘ","own":0,"by":"SoLjinN","chain":"ethereum","art":"SoLjinN"},{"id":"wa222","f":"wa222.webp","n":18,"ms":70,"name":"⁝. CL⊙NΞ .⁝","col":"DRK☠ΞVʘ","own":0,"by":"SoLjinN","chain":"ethereum","art":"SoLjinN"},{"id":"wa225","f":"wa225.webp","n":24,"ms":109,"name":"⧓⧔ ESCΛPΞ ⧕⧓","col":"DRK☠ΞVʘ","own":0,"by":"SoLjinN","chain":"ethereum","art":"SoLjinN"},{"id":"wa227","f":"wa227.webp","n":5,"ms":100,"name":"ArCh1","col":"I-GL1TCH3D","own":0,"by":"I-GL1TCH3D","chain":"ethereum"},{"id":"wa228","f":"wa228.webp","n":3,"ms":100,"name":"I-GL1TCH3D","col":"I-GL1TCH3D","own":0,"by":"I-GL1TCH3D","chain":"ethereum"},{"id":"wa230","f":"wa230.webp","n":6,"ms":100,"name":"Last cigarette","col":"dadAIst","own":0,"by":"dadAIst","chain":"tezos"},{"id":"wa236","f":"wa236.webp","n":24,"ms":208,"name":"T_HEAD_BW_RND.GIF","col":"Vesper things","own":0,"by":"Vesper","chain":"tezos","art":"Vesper"},{"id":"wa237","f":"wa237.webp","n":24,"ms":42,"name":"CMP_23_I","col":"CMP","own":0,"by":"Vesper","chain":"tezos","art":"Vesper"},{"id":"wa241","f":"wa241.webp","n":6,"ms":70,"name":"DELUSION UNBOUND","col":"Hallucination Field","own":0,"by":"Cinzia Gabriel and Muriel London","chain":"tezos","art":"Cinzia Gabriel and Muriel London"},{"id":"wa246","f":"wa246.webp","n":2,"ms":100,"name":"Bildrauschen","col":"Flashing Aesthetics","own":0,"by":"Flashing Aesthetics","chain":"tezos"},{"id":"wa247","f":"wa247.webp","n":6,"ms":70,"name":"Moth329","col":"Genetix","own":0,"by":"Genetix","chain":"tezos"},{"id":"wa250","f":"wa250.webp","n":24,"ms":140,"name":"GLITCHED SKULLZ #092","col":"G̷L̷I̷T̷C̷H̷E̷D S̷K̷U̷L̷L̷Z⚡💀 by 〽️®️Ƭᴏᴀ𝙎ᴛʏ🎭","own":1,"by":"Coty Lake","chain":"ethereum"},{"id":"wa251","f":"wa251.webp","n":24,"ms":140,"name":"GLITCHED SKULLZ #087","col":"G̷L̷I̷T̷C̷H̷E̷D S̷K̷U̷L̷L̷Z⚡💀 by 〽️®️Ƭᴏᴀ𝙎ᴛʏ🎭","own":1,"by":"Coty Lake","chain":"ethereum"},{"id":"wa252","f":"wa252.webp","n":24,"ms":140,"name":"GLITCHED SKULLZ #002","col":"G̷L̷I̷T̷C̷H̷E̷D S̷K̷U̷L̷L̷Z⚡💀 by 〽️®️Ƭᴏᴀ𝙎ᴛʏ🎭","own":1,"by":"Coty Lake","chain":"ethereum"},{"id":"wa257","f":"wa257.webp","n":24,"ms":132,"name":"ҠØƵΜƗҠƱƧ💀ŞƱƬƬØĞÁŞ","col":"Quantum Vortex","own":0,"by":"SoLjinN","chain":"tezos","art":"SoLjinN"},{"id":"wa258","f":"wa258.webp","n":24,"ms":40,"name":"Last Sprout","col":"Eerie","own":0,"by":"Riza Jam (minter alias)","chain":"tezos","art":"Riza Jam (minter alias)"},{"id":"wa259","f":"wa259.webp","n":15,"ms":100,"name":"BBB-08","col":"Born Bone Burgeon","own":0,"by":"Born Bone Burgeon","chain":"ethereum"},{"id":"wa274","f":"wa274.webp","n":10,"ms":50,"name":"You will be famous one day","col":"REMIKZ","own":0,"by":"remikz","chain":"ethereum","art":"remikz"},{"id":"wa279","f":"wa279.webp","n":5,"ms":40,"name":"Broken Node","col":"Quantum Vortex","own":0,"by":"Quantum Vortex","chain":"tezos"},{"id":"wa280","f":"wa280.webp","n":24,"ms":42,"name":":::cosmic ⚡️ radiation::: ","col":"Quantum Vortex","own":0,"by":"Quantum Vortex","chain":"tezos"},{"id":"wa288","f":"wa288.webp","n":4,"ms":40,"name":"𝖜𝖍𝖊𝖓","col":"Quantum Vortex","own":0,"by":"Quantum Vortex","chain":"tezos"},{"id":"wa290","f":"wa290.webp","n":20,"ms":40,"name":"💀DΞΛD ⌁ CHΛNNΞL📺","col":"Quantum Vortex","own":0,"by":"Quantum Vortex","chain":"tezos"},{"id":"wa291","f":"wa291.webp","n":8,"ms":100,"name":"Stuck","col":"Eerie","own":0,"by":"Riza Jam (minter alias)","chain":"tezos","art":"Riza Jam (minter alias)"},{"id":"wa293","f":"wa293.webp","n":6,"ms":70,"name":"Step #00228. Parasitic Twins","col":"10K Steps a Day","own":0,"by":"10K Steps a Day","chain":"tezos"},{"id":"wa296","f":"wa296.webp","n":8,"ms":98,"name":"Liar","col":"Eerie","own":0,"by":"Riza Jam (minter alias)","chain":"tezos","art":"Riza Jam (minter alias)"},{"id":"wa298","f":"wa298.webp","n":6,"ms":40,"name":"Performance","col":"Quantum Vortex","own":0,"by":"Quantum Vortex","chain":"tezos"},{"id":"wa300","f":"wa300.webp","n":24,"ms":140,"name":"GLITCHED SKULLZ #014","col":"G̷L̷I̷T̷C̷H̷E̷D S̷K̷U̷L̷L̷Z⚡💀 by 〽️®️Ƭᴏᴀ𝙎ᴛʏ🎭","own":1,"by":"Coty Lake","chain":"ethereum"},{"id":"wa305","f":"wa305.webp","n":24,"ms":450,"name":"☆💀f̶a̶m̶i̶l̶i̶a̶r̶□t̶h̶e̶m̶e̶🌹☆","col":"open objkt","own":0,"by":"open objkt","chain":"tezos"},{"id":"wa323","f":"wa323.webp","n":24,"ms":140,"name":"GLITCHED SKULLZ #035","col":"G̷L̷I̷T̷C̷H̷E̷D S̷K̷U̷L̷L̷Z⚡💀 by 〽️®️Ƭᴏᴀ𝙎ᴛʏ🎭","own":1,"by":"Coty Lake","chain":"ethereum"},{"id":"wa324","f":"wa324.webp","n":24,"ms":140,"name":"GLITCHED SKULLZ #080","col":"G̷L̷I̷T̷C̷H̷E̷D S̷K̷U̷L̷L̷Z⚡💀 by 〽️®️Ƭᴏᴀ𝙎ᴛʏ🎭","own":1,"by":"Coty Lake","chain":"ethereum"},{"id":"wa325","f":"wa325.webp","n":24,"ms":140,"name":"GLITCHED SKULLZ #039","col":"G̷L̷I̷T̷C̷H̷E̷D S̷K̷U̷L̷L̷Z⚡💀 by 〽️®️Ƭᴏᴀ𝙎ᴛʏ🎭","own":1,"by":"Coty Lake","chain":"ethereum"},{"id":"wa326","f":"wa326.webp","n":24,"ms":140,"name":"GLITCHED SKULLZ #043","col":"G̷L̷I̷T̷C̷H̷E̷D S̷K̷U̷L̷L̷Z⚡💀 by 〽️®️Ƭᴏᴀ𝙎ᴛʏ🎭","own":1,"by":"Coty Lake","chain":"ethereum"},{"id":"wa327","f":"wa327.webp","n":24,"ms":150,"name":"FOOL'S STATIC","col":"〽️®️Ƭᴏᴀ𝙎ᴛʏ🎭's Dead Channel Skullz","own":1,"by":"Coty Lake","chain":"tezos"},{"id":"wa328","f":"wa328.webp","n":24,"ms":150,"name":"CHROME GHOST","col":"〽️®️Ƭᴏᴀ𝙎ᴛʏ🎭's Dead Channel Skullz","own":1,"by":"Coty Lake","chain":"tezos"},{"id":"wa329","f":"wa329.webp","n":24,"ms":150,"name":"BLOOD IRON","col":"〽️®️Ƭᴏᴀ𝙎ᴛʏ🎭's Dead Channel Skullz","own":1,"by":"Coty Lake","chain":"tezos"},{"id":"wa330","f":"wa330.webp","n":24,"ms":150,"name":"PUNK ROT","col":"〽️®️Ƭᴏᴀ𝙎ᴛʏ🎭's Dead Channel Skullz","own":1,"by":"Coty Lake","chain":"tezos"},{"id":"wa331","f":"wa331.webp","n":24,"ms":150,"name":"GLASS WAKE","col":"〽️®️Ƭᴏᴀ𝙎ᴛʏ🎭's Dead Channel Skullz","own":1,"by":"Coty Lake","chain":"tezos"},{"id":"wa332","f":"wa332.webp","n":24,"ms":150,"name":"DEAD CHANNEL ANGEL","col":"〽️®️Ƭᴏᴀ𝙎ᴛʏ🎭's Dead Channel Skullz","own":1,"by":"Coty Lake","chain":"tezos"},{"id":"wa333","f":"wa333.webp","n":24,"ms":150,"name":"CROWN OF STATIC","col":"〽️®️Ƭᴏᴀ𝙎ᴛʏ🎭's Dead Channel Skullz","own":1,"by":"Coty Lake","chain":"tezos"},{"id":"wa334","f":"wa334.webp","n":24,"ms":150,"name":"BLACKOUT","col":"〽️®️Ƭᴏᴀ𝙎ᴛʏ🎭's Dead Channel Skullz","own":1,"by":"Coty Lake","chain":"tezos"},{"id":"wa335","f":"wa335.webp","n":24,"ms":150,"name":"HALF ALIVE","col":"〽️®️Ƭᴏᴀ𝙎ᴛʏ🎭's Dead Channel Skullz","own":1,"by":"Coty Lake","chain":"tezos"},{"id":"wa337","f":"wa337.webp","n":24,"ms":370,"name":"Memento Mori","col":"Glitch it","own":0,"by":"Glitch it","chain":"ethereum"},{"id":"wa352","f":"wa352.webp","n":24,"ms":40,"name":"BECOMING NOBODY","col":"open objkt","own":0,"by":"open objkt","chain":"tezos"},{"id":"wa354","f":"wa354.webp","n":24,"ms":47,"name":"The Crown of Oblivion","col":"The Anatomy of Silence #2","own":0,"by":"The Anatomy of Silence #2","chain":"ethereum"},{"id":"wa356","f":"wa356.webp","n":24,"ms":40,"name":"THE FIRST EMERGENCE","col":"open objkt","own":0,"by":"open objkt","chain":"tezos"},{"id":"wa357","f":"wa357.webp","n":15,"ms":40,"name":"Red Candle Moon","col":"Not","own":0,"by":"Not","chain":"tezos"},{"id":"wa379","f":"wa379.webp","n":24,"ms":446,"name":"Violet Dead Angel 04","col":"〽️®️Ƭᴏᴀ𝙎ᴛʏ🎭's ĐΣΛĐ 𝕊𝕚𝕘𝕟𝕒𝕝ˢᵏᵘˡˡᶻ","own":1,"by":"Coty Lake","chain":"ethereum"},{"id":"wa380","f":"wa380.webp","n":24,"ms":446,"name":"Cyan Crown 03","col":"〽️®️Ƭᴏᴀ𝙎ᴛʏ🎭's ĐΣΛĐ 𝕊𝕚𝕘𝕟𝕒𝕝ˢᵏᵘˡˡᶻ","own":1,"by":"Coty Lake","chain":"ethereum"},{"id":"wa381","f":"wa381.webp","n":24,"ms":446,"name":"Infrared Mohawk 03","col":"〽️®️Ƭᴏᴀ𝙎ᴛʏ🎭's ĐΣΛĐ 𝕊𝕚𝕘𝕟𝕒𝕝ˢᵏᵘˡˡᶻ","own":1,"by":"Coty Lake","chain":"ethereum"},{"id":"wa382","f":"wa382.webp","n":24,"ms":446,"name":"Lagoon Half-Life 02","col":"〽️®️Ƭᴏᴀ𝙎ᴛʏ🎭's ĐΣΛĐ 𝕊𝕚𝕘𝕟𝕒𝕝ˢᵏᵘˡˡᶻ","own":1,"by":"Coty Lake","chain":"ethereum"},{"id":"wa383","f":"wa383.webp","n":24,"ms":446,"name":"Cyan Crown 02","col":"〽️®️Ƭᴏᴀ𝙎ᴛʏ🎭's ĐΣΛĐ 𝕊𝕚𝕘𝕟𝕒𝕝ˢᵏᵘˡˡᶻ","own":1,"by":"Coty Lake","chain":"ethereum"},{"id":"wa384","f":"wa384.webp","n":24,"ms":446,"name":"Poison Pyrite 02","col":"〽️®️Ƭᴏᴀ𝙎ᴛʏ🎭's ĐΣΛĐ 𝕊𝕚𝕘𝕟𝕒𝕝ˢᵏᵘˡˡᶻ","own":1,"by":"Coty Lake","chain":"ethereum"},{"id":"wa385","f":"wa385.webp","n":24,"ms":446,"name":"Poison Pyrite 01","col":"〽️®️Ƭᴏᴀ𝙎ᴛʏ🎭's ĐΣΛĐ 𝕊𝕚𝕘𝕟𝕒𝕝ˢᵏᵘˡˡᶻ","own":1,"by":"Coty Lake","chain":"ethereum"},{"id":"wa386","f":"wa386.webp","n":24,"ms":446,"name":"Violet Dead Angel 03","col":"〽️®️Ƭᴏᴀ𝙎ᴛʏ🎭's ĐΣΛĐ 𝕊𝕚𝕘𝕟𝕒𝕝ˢᵏᵘˡˡᶻ","own":1,"by":"Coty Lake","chain":"ethereum"},{"id":"wa395","f":"wa395.webp","n":12,"ms":70,"name":"Synthesis","col":"Afterimage","own":0,"by":"arlekin-julia.eth","chain":"ethereum","art":"arlekin-julia.eth"},{"id":"wa396","f":"wa396.webp","n":24,"ms":180,"name":"𝐑𝐄𝐀𝐏𝐄𝐑 𝐓𝐇𝐑𝐎𝐔𝐆𝐇 𝐓𝐇𝐄 𝐋𝐀𝐘𝐄𝐑𝐒","col":"𝐑𝐄𝐀𝐏𝐄𝐑𝐕𝐄𝐑𝐒𝐄","own":0,"by":"𝐑𝐄𝐃 𝐑𝐄𝐀𝐏𝐄𝐑","chain":"ethereum","art":"𝐑𝐄𝐃 𝐑𝐄𝐀𝐏𝐄𝐑"},{"id":"wa405","f":"wa405.webp","n":24,"ms":158,"name":"𝐁𝐋𝐀𝐙𝐈𝐍𝐆 𝐑𝐄𝐀𝐏𝐄𝐑","col":"DARKNESS - THE WORLD OF RED REAPER 💪💀","own":0,"by":"𝐑𝐄𝐃 𝐑𝐄𝐀𝐏𝐄𝐑","chain":"tezos","art":"𝐑𝐄𝐃 𝐑𝐄𝐀𝐏𝐄𝐑"},{"id":"wa409","f":"wa409.webp","n":24,"ms":125,"name":"I'M BACK BABY","col":"DARKNESS - THE WORLD OF RED REAPER 💪💀","own":0,"by":"𝐑𝐄𝐃 𝐑𝐄𝐀𝐏𝐄𝐑","chain":"tezos","art":"𝐑𝐄𝐃 𝐑𝐄𝐀𝐏𝐄𝐑"},{"id":"wa410","f":"wa410.webp","n":24,"ms":131,"name":"𝐏𝐀𝐍𝐈𝐂 𝐑𝐄𝐀𝐏𝐄𝐑","col":"DARKNESS - THE WORLD OF RED REAPER 💪💀","own":0,"by":"𝐑𝐄𝐃 𝐑𝐄𝐀𝐏𝐄𝐑","chain":"tezos","art":"𝐑𝐄𝐃 𝐑𝐄𝐀𝐏𝐄𝐑"},{"id":"wa411","f":"wa411.webp","n":24,"ms":188,"name":"𝐍𝐄𝐎𝐍 𝐑𝐄𝐀𝐏𝐄𝐑","col":"DARKNESS - THE WORLD OF RED REAPER 💪💀","own":0,"by":"𝐑𝐄𝐃 𝐑𝐄𝐀𝐏𝐄𝐑","chain":"tezos","art":"𝐑𝐄𝐃 𝐑𝐄𝐀𝐏𝐄𝐑"},{"id":"wa427","f":"wa427.webp","n":24,"ms":108,"name":"⁒· LΛB ·⁒","col":"DRK☠ΞVʘ","own":0,"by":"SoLjinN","chain":"ethereum","art":"SoLjinN"},{"id":"wa428","f":"wa428.webp","n":24,"ms":120,"name":"⸢☼ L☉☉MING ☼⸥","col":"DRK☠ΞVʘ","own":0,"by":"SoLjinN","chain":"ethereum","art":"SoLjinN"},{"id":"wa431","f":"wa431.webp","n":8,"ms":80,"name":"REQUIEM (431)","col":"REQUIEM","own":0,"by":"scamart.eth","chain":"ethereum","art":"scamart.eth"},{"id":"wa433","f":"wa433.webp","n":8,"ms":90,"name":"REQUIEM (429)","col":"REQUIEM","own":0,"by":"scamart.eth","chain":"ethereum","art":"scamart.eth"},{"id":"wa442","f":"wa442.webp","n":24,"ms":252,"name":"𝑶𝒕𝒉𝒆𝒓𝒗𝒂𝒏𝒆","col":"𝑶𝒕𝒉𝒆𝒓𝒗𝒂𝒏𝒆","own":0,"by":"blues","chain":"ethereum","art":"blues"},{"id":"wa465","f":"wa465.webp","n":24,"ms":512,"name":"The disturbing skull #1","col":"ARTCIN","own":0,"by":"Cinthia Ponce","chain":"tezos","art":"Cinthia Ponce"},{"id":"wa466","f":"wa466.webp","n":24,"ms":334,"name":"\"The Enigma of the Crystal Skull\" #1","col":"DARK ART  by Cinthia Ponce","own":0,"by":"Cinthia Ponce","chain":"tezos","art":"Cinthia Ponce"},{"id":"wa467","f":"wa467.webp","n":24,"ms":150,"name":"glitchtober8_27: ɨnfɇsŧ","col":"ǥłɨŧȼħŧøƀɇɍ VƗƗƗ","own":0,"by":"jrdsctt","chain":"tezos","art":"jrdsctt"},{"id":"wa468","f":"wa468.webp","n":24,"ms":40,"name":"Skull-popper","col":"Just Failed Fantasy","own":0,"by":"failure001.tez","chain":"tezos","art":"failure001.tez"},{"id":"wa479","f":"wa479.webp","n":4,"ms":80,"name":"Broken Bones","col":"Unwanted","own":0,"by":"Unwanted","chain":"tezos","art":"Unwanted"},{"id":"wa484","f":"wa484.webp","n":5,"ms":60,"name":"The Last Link in Reality","col":"Pure AI Madness","own":0,"by":"XYZ_Madness","chain":"tezos","art":"XYZ_Madness"},{"id":"wa485","f":"wa485.webp","n":24,"ms":150,"name":"glitchtober8_30: ƀɨnđ","col":"ǥłɨŧȼħŧøƀɇɍ VƗƗƗ","own":0,"by":"jrdsctt","chain":"tezos","art":"jrdsctt"},{"id":"wa490","f":"wa490.webp","n":6,"ms":170,"name":"Royal Trap","col":"Unwanted","own":0,"by":"Unwanted","chain":"tezos","art":"Unwanted"},{"id":"wa492","f":"wa492.webp","n":3,"ms":70,"name":"Spotlight","col":"Unwanted","own":0,"by":"Unwanted","chain":"tezos","art":"Unwanted"},{"id":"wa497","f":"wa497.webp","n":3,"ms":70,"name":"Picture Frame","col":"Unwanted","own":0,"by":"Unwanted","chain":"tezos","art":"Unwanted"},{"id":"wa501","f":"wa501.webp","n":24,"ms":219,"name":"Dokuro no Kaiga (髑髏の絵画)","col":"DARK ART  by Cinthia Ponce","own":0,"by":"Cinthia Ponce","chain":"tezos","art":"Cinthia Ponce"},{"id":"wa504","f":"wa504.webp","n":3,"ms":70,"name":"Living Dead","col":"Unwanted","own":0,"by":"Unwanted","chain":"tezos","art":"Unwanted"},{"id":"wa509","f":"wa509.webp","n":4,"ms":140,"name":"A Garden for the Hollow","col":"Faded & Framed","own":0,"by":"queenofmeme.eth","chain":"ethereum","art":"queenofmeme.eth"},{"id":"wa513","f":"wa513.webp","n":24,"ms":200,"name":"Neuraxis","col":"Weird▲Klub Gallery Collection","own":0,"by":"cap'n","chain":"tezos","art":"cap'n"},{"id":"wa520","f":"wa520.webp","n":24,"ms":252,"name":"Cheesy","col":"sandbox","own":0,"by":"lowbrow","chain":"tezos","art":"lowbrow"},{"id":"wa533","f":"wa533.webp","n":19,"ms":40,"name":"Il Maggiordomo","col":"ASCIIism","own":0,"by":"XYZ_Madness","chain":"tezos","art":"XYZ_Madness"},{"id":"wa535","f":"wa535.webp","n":8,"ms":40,"name":"Addicted","col":"Levis","own":0,"by":"eyang","chain":"ethereum","art":"eyang"},{"id":"wa537","f":"wa537.webp","n":24,"ms":140,"name":"GLITCHED SKULLZ #055","col":"G̷L̷I̷T̷C̷H̷E̷D S̷K̷U̷L̷L̷Z⚡💀 by 〽️®️Ƭᴏᴀ𝙎ᴛʏ🎭","own":1,"by":"Coty Lake","chain":"ethereum"},{"id":"wa538","f":"wa538.webp","n":24,"ms":140,"name":"GLITCHED SKULLZ #021","col":"G̷L̷I̷T̷C̷H̷E̷D S̷K̷U̷L̷L̷Z⚡💀 by 〽️®️Ƭᴏᴀ𝙎ᴛʏ🎭","own":1,"by":"Coty Lake","chain":"ethereum"},{"id":"wa539","f":"wa539.webp","n":24,"ms":140,"name":"GLITCHED SKULLZ #026","col":"G̷L̷I̷T̷C̷H̷E̷D S̷K̷U̷L̷L̷Z⚡💀 by 〽️®️Ƭᴏᴀ𝙎ᴛʏ🎭","own":1,"by":"Coty Lake","chain":"ethereum"},{"id":"wa540","f":"wa540.webp","n":24,"ms":140,"name":"GLITCHED SKULLZ #024","col":"G̷L̷I̷T̷C̷H̷E̷D S̷K̷U̷L̷L̷Z⚡💀 by 〽️®️Ƭᴏᴀ𝙎ᴛʏ🎭","own":1,"by":"Coty Lake","chain":"ethereum"},{"id":"wa554","f":"wa554.webp","n":24,"ms":600,"name":"Zugaikotsu","col":"open objkt","own":0,"by":"Kavimaz","chain":"tezos","art":"Kavimaz"}];
-const WA_EXCLUDED_N=374;
 
 // ---- run state, player, combat, rooms ----
 function newPlayer(heroId){const H=HEROES[heroId],U=SAVE.up;const P={hero:heroId,x:RPW/2,y:RPH/2+20,vx:0,vy:0,r:5,face:1,aim:[0,1],
@@ -2934,7 +2893,7 @@ function hubAmbient(){const H=GS.hub;if(!H.amb){H.amb=[];for(let i=0;i<22;i++)H.
  if(GS.t%12==0)H.parts.push({x:55+(FX()-.5)*2,y:1,vx:.06+FX()*.1,vy:-.12,life:60,col:'#6a6a7a',s:2,smoke:1});
  if(GS.t%30==0)H.parts.push({x:200+(FX()-.5)*14,y:22,vx:0,vy:-.2,life:30,col:FX()<.5?'#00f0ff':'#ff2bd6',s:1});
  const N=H.nug;N.t++;N.x+=N.dir*.35;if(N.x>176||N.x<104)N.dir*=-1;if(GS.t%240==0&&FX()<.5)N.dir*=-1}
-function drawHub(){const H=GS.hub,P=H.P;const ox=ROOMX,oy=ROOMY;bx.drawImage(H.room.bg,ox,oy,RPW,RPH);bx.save();bx.translate(ox,oy);if(typeof drawWallArt==='function')drawWallArt(H.room);
+function drawHub(){const H=GS.hub,P=H.P;const ox=ROOMX,oy=ROOMY;bx.drawImage(H.room.bg,ox,oy,RPW,RPH);bx.save();bx.translate(ox,oy);
  const lights=[...roomLights(H.room)];
  for(const lx of[100,140]){lights.push({x:lx,y:9,r:40*flick(lx),a:.9,col:'#ffd400',ga:.22});spr('flame_'+((GS.t>>2)%3),lx,6)}
  lights.push({x:56,y:6,r:30*flick(3),a:.8,col:'#ff8a00',ga:.2},{x:40,y:RPH-12,r:26,a:.8,col:'#9fe8ff',ga:.15});
@@ -4236,49 +4195,7 @@ function drawMiniSheet(){bx.fillStyle='#0a0614';bx.fillRect(0,0,LW,LH);
 {const _ren=render;render=function(){if(GS.v5sheet){bx.setTransform(HD,0,0,HD,0,0);bx.imageSmoothingEnabled=false;bx.fillStyle='#000';bx.fillRect(0,0,LW,LH);drawMiniSheet();
   const BW=buf.width,BH=buf.height;cx.imageSmoothingEnabled=false;cx.fillStyle='#000';cx.fillRect(0,0,cv.width,cv.height);const W=LW*SC,H=LH*SC;cx.drawImage(buf,0,0,BW,BH,OX,OY,W,H);return}_ren()}}
 
-// ---- v0.6 render: framed NFT wall art, smoke/fog, darker vignette, muzzle lights, dust motes ----
-const NFT_BLIT={};
-function nftBlit(pc,ix,iy,iw,ih){
- const dw=Math.max(1,Math.round(iw*HD)),dh=Math.max(1,Math.round(ih*HD)),key=pc.i+'|'+dw+'x'+dh;let c=NFT_BLIT[key];
- if(!c&&NFT_READY){c=mkc(dw,dh);const g=c.getContext('2d');g.imageSmoothingEnabled=true;g.drawImage(NFT_IMG,pc.x,pc.y,NFT_CELL,NFT_CELL,0,0,dw,dh);NFT_BLIT[key]=c}
- if(c){bx.imageSmoothingEnabled=false;bx.drawImage(c,0,0,c.width,c.height,ix,iy,iw,ih)}}
-function drawFrame(a){const w=a.w,h=a.h,x=-w/2,y=-h/2,f=a.frame||'wood';
- if(f=='torn'){bx.fillStyle='#1a1010';bx.fillRect(x-1.5,y-1.5,w+3,h+3);bx.fillStyle='#2a1818';bx.fillRect(x-1,y-1,w+2,h+2);return}
- if(f=='tape'){bx.fillStyle='#0a0808';bx.fillRect(x-1,y-1,w+2,h+2);bx.fillStyle='#c8b890';
-  bx.fillRect(x-2,y-1,6,3);bx.fillRect(x+w-4,y-1,6,3);bx.fillRect(x-2,y+h-2,6,3);bx.fillRect(x+w-4,y+h-2,6,3);
-  bx.fillStyle='#efe6c8';bx.fillRect(x-1.5,y-1,5,1);bx.fillRect(x+w-3.5,y-1,5,1);return}
- const col=f=='gold'?'#d8b030':f=='chrome'?'#a9b3bd':f=='iron'?'#4a4e56':'#6a4a28';
- const hi=f=='gold'?'#ffe07a':f=='chrome'?'#e8eef4':f=='iron'?'#8a90a0':'#a07a48';
- const lo=f=='gold'?'#6a4a08':f=='chrome'?'#3a4048':f=='iron'?'#1a1c20':'#3a2410';
- bx.fillStyle=lo;bx.fillRect(x-2.5,y-2.5,w+5,h+5);
- bx.fillStyle=col;bx.fillRect(x-1.5,y-1.5,w+3,h+3);
- bx.fillStyle=hi;bx.fillRect(x-1.5,y-1.5,w+3,1);bx.fillRect(x-1.5,y-1.5,1,h+3);
- bx.fillStyle=mix(hi,'#fff',.4);bx.fillRect(x-1,y-1,w+2,.5);
- bx.fillStyle=lo;bx.fillRect(x-1.5,y+h+.5,w+3,1);bx.fillRect(x+w+.5,y-1.5,1,h+3);
- if(f=='gold'){bx.fillStyle='#fff2a8';bx.fillRect(x,y,1.5,1.5);bx.fillRect(x+w-1.5,y,1.5,1.5);bx.fillRect(x,y+h-1.5,1,1);bx.fillRect(x+w-1.5,y+h-1.5,1,1)}
- if(f=='wood'){bx.fillStyle=mix(col,'#000',.25);for(let i=2;i<h;i+=3)bx.fillRect(x-1,y+i,w+2,.5)}
- if(f=='chrome'){bx.fillStyle='rgba(255,255,255,.35)';bx.fillRect(x,y+h*.3,w,1)}}
-function drawTornOverlay(a){const w=a.w,h=a.h,x=-w/2,y=-h/2;bx.fillStyle='#0a0808';
- const s=hash((a.id||'')+a.x+','+a.y);for(let i=0;i<5;i++){const t=(s+i*17)&15;bx.fillRect(x+t*(w/6),y-1,2+t%2,1);bx.fillRect(x+w-1,y+t,1,2)}}
-function drawWallArt(R){if(!R||!R.art||!R.art.length)return;
- const theme=R.theme||(GS.run&&GS.run.floor)||'hub';
- for(const a of R.art){const pc=nftPiece(a.id);if(!pc)continue;
-  const fl=((GS.t*3+((a.x*7)|0)+((a.y*5)|0))%82)<2;
-  bx.save();bx.translate(a.x+a.w/2,a.y+a.h/2);if(a.tilt)bx.rotate(a.tilt);if(a.flip)bx.scale(-1,1);
-  drawFrame(a);const pad=a.frame=='torn'||a.frame=='tape'?1:2,ix=-a.w/2+pad,iy=-a.h/2+pad,iw=a.w-pad*2,ih=a.h-pad*2;
-  bx.save();bx.beginPath();bx.rect(ix,iy,iw,ih);bx.clip();
-  if(fl)bx.globalAlpha=.28;
-  if(NFT_READY)nftBlit(pc,ix,iy,iw,ih)
-  else{bx.fillStyle='#1a1014';bx.fillRect(ix,iy,iw,ih);bx.fillStyle='#d8c690';bx.fillRect(ix+iw*.25,iy+ih*.2,iw*.5,ih*.55)}
-  const tint=a.tint||(a.gallery?null:NFT_THEME_TINT[theme]);
-  if(tint&&NFT_TINT[tint]){bx.globalCompositeOperation='overlay';bx.globalAlpha=fl?.12:.32;bx.fillStyle=NFT_TINT[tint];bx.fillRect(ix,iy,iw,ih);bx.globalCompositeOperation='source-over';bx.globalAlpha=fl?.28:1}
-  if((a.anim||SAVE.set.crt)&&!fl){const ox=Math.sin((GS.t+a.x)*.2)*.7;bx.globalCompositeOperation='lighter';
-   bx.globalAlpha=.22;bx.fillStyle='rgba(255,43,214,.8)';bx.fillRect(ix+ox,iy+((GS.t+((a.y)|0))%3),iw,.6);
-   bx.fillStyle='rgba(0,240,255,.7)';bx.fillRect(ix-ox,iy+1+((GS.t)|0)%4,iw,.6);
-   if(a.anim){const cols=['#ff2bd6','#00f0ff','#ffd400'];bx.globalAlpha=.1+.08*Math.sin(GS.t*.14+a.x*.1);bx.fillStyle=cols[(GS.t>>4)%3];bx.fillRect(ix,iy,iw,ih)}
-   bx.globalCompositeOperation='source-over';bx.globalAlpha=1}
-  bx.restore();if(a.torn||a.frame=='torn')drawTornOverlay(a);bx.restore()}
- bx.globalAlpha=1;bx.globalCompositeOperation='source-over'}
+// ---- v0.6 render: smoke/fog, darker vignette, muzzle lights, dust motes (v0.10.25: framed wall pictures removed) ----
 function drawV6Smoke(){for(const f of GS.fx){if(f.d>0)continue;if(f.k=='smoke'||f.k=='fog'){const k=f.life/(f.life0||50),r=Math.max(.6,(f.s||2)*(.7+ (1-k)*.8));
   bx.globalAlpha=Math.min(.45,k*.5)*(f.k=='fog'?.45:.55);bx.fillStyle=f.col||'#b9b2a2';bx.beginPath();bx.ellipse(f.x,f.y+(f.z||0),r,r*.7,0,0,TAU);bx.fill();bx.globalAlpha=1}
   else if(f.k=='ember'){bx.globalAlpha=Math.min(1,f.life/10);bx.fillStyle=f.col;bx.fillRect(hd(f.x),hd(f.y+(f.z||0)),1,1);bx.globalAlpha=1}
@@ -4287,7 +4204,7 @@ function drawV6Smoke(){for(const f of GS.fx){if(f.d>0)continue;if(f.k=='smoke'||
 function drawVents(R){if(!R||!R.vents)return;for(const v of R.vents){bx.fillStyle='#1a1814';bx.fillRect(hd(v.x-3),hd(v.y-1),6,3);
   bx.fillStyle='#3a3e4a';bx.fillRect(hd(v.x-2),hd(v.y-1),4,1);if(v.k=='chimney'){bx.fillStyle='#4a3a2a';bx.fillRect(hd(v.x-2),hd(v.y-5),4,5);bx.fillStyle='#2a2018';bx.fillRect(hd(v.x-3),hd(v.y-6),6,1)}}}
 
-{const _drl=drawRoomLayer;drawRoomLayer=function(R,theme,ox,oy,live){_drl(R,theme,ox,oy,live);bx.save();bx.translate(ox,oy);drawWallArt(R);drawVents(R);bx.restore()}}
+{const _drl=drawRoomLayer;drawRoomLayer=function(R,theme,ox,oy,live){_drl(R,theme,ox,oy,live);bx.save();bx.translate(ox,oy);drawVents(R);bx.restore()}}
 {const _dfx=drawFX;drawFX=function(){_dfx();drawV6Smoke()}}
 
 // stronger muzzle / explosion lights + torch punch
@@ -4372,7 +4289,7 @@ function v7UnifyFloor(ctx,room,T,S){
  for(const t of doorTiles(R)){const kind=t.secret?'secret':doorKind(R,t.d,rooms);
   const open=t.secret?!!(R.secretOpen&&R.secretOpen[t.d]&&R.cleared): (R.cleared||(live&&GS.door&&GS.door.t>0));
   v7DrawDoor(bx,t,open,kind,theme,!!t.secret,R,S)}
- if(typeof drawWallArt=='function')drawWallArt(R);if(typeof drawVents=='function')drawVents(R);
+ if(typeof drawVents=='function')drawVents(R);
  if(typeof drawPits=='function')drawPits(R);if(typeof drawFloorTraps=='function')drawFloorTraps(R);
  bx.restore()}}
 function v7DrawDoor(ctx,t,open,kind,theme,cracked,R,S){const d=t.d,horiz=d=='n'||d=='s';
@@ -4923,17 +4840,12 @@ Object.assign(window.CR,{
 {const _frame=frame;frame=function(t){_frame(t);v6WatchFps()}}
 
 Object.assign(window.CR,{
- NFT_PIECES,NFT_ATLAS,NFT_CELL,NFT_TINT,NFT_THEME_TINT,
- nftReady:()=>NFT_READY,nftErr:()=>NFT_ERR,nftImg:()=>NFT_IMG,
- nftPiece,fxHi,v6Cap,v6Count,v6Can,doorRect,rectsHit,artHitsDoor,
- v6PlaceArt,v6PlaceVents,v6Decorate,v6DecorateHub,setArt,setVents,
+ fxHi,v6Cap,v6Count,v6Can,doorRect,rectsHit,artHitsDoor,
+ v6PlaceArt,v6PlaceVents,v6Decorate,v6DecorateHub,setVents,
  v6Smoke,v6Ember,v6BossSmoke,v6ForceLow,v6ForceHigh,v6WatchFps,v6CullCasings,
- drawWallArt,drawV6Smoke,
+ drawV6Smoke,
  fxq:()=>SAVE.set.fxq,setFxq:v=>{SAVE.set.fxq=v?1:0}
 });
-Object.defineProperty(window.CR,'NFT_READY',{get(){return NFT_READY}});
-Object.defineProperty(window.CR,'NFT_ERR',{get(){return NFT_ERR}});
-Object.defineProperty(window.CR,'NFT_IMG',{get(){return NFT_IMG}});
 
 // ---- v0.7 hooks: validateFloor, CR exports, touch bomb, curse-aware map ----
 function v7Unshift(r){const orig=(r.cells||[]).find(c=>c.orig)||{ox:0,oy:0};const dx=orig.ox*13,dy=orig.oy*7;
@@ -4992,132 +4904,6 @@ Object.assign(window.CR,{
  gotoFeed:()=>{const f=CR.findFeed();if(!f)return false;const run=GS.run;if(run.mirror)v9ExitMirror('leave');run.room.cleared=true;enterRoom(f.roomId,null);GS.slide=null;const R=run.room;if(R&&R.feed){run.P.x=(R.feed.x+1)*TILE+8;run.P.y=(R.feed.y+1)*TILE+8+12}return true},
  spawnMini,ITEMS,SKINS
 });
-
-// ---- v0.10.3-v0.10.14: skull-only set, every visible piece animates (no cap), Effects Low animates at <=8 fps without scanlines/glitch slices ----
-// ---- v0.10 NFT FEED SCREENS: Coty's NFT GIFs as framed, animated wall art (lazy sprite strips, seeded per run, credited) ----
-const WA_MAX_ANIM=Infinity,WA_LOW_MS=125,WA_MAX_LOAD=2,WA_CACHE=12,WA_NEAR=18;
-const WA_IMG=new Map();let WA_LOADING=0;const WA_QUEUE=[];let WA_ANIM_N=0,WA_HUB_N=0;
-const WA_STATS={loads:0,errs:0,evict:0,drawn:0,anim:0,static:0};
-const WA_OWN=WA_PIECES.map((p,i)=>p.own?i:-1).filter(i=>i>=0),WA_OTHER=WA_PIECES.map((p,i)=>p.own?-1:i).filter(i=>i>=0);
-function waPump(){while(WA_LOADING<WA_MAX_LOAD&&WA_QUEUE.length){const e=WA_QUEUE.shift();if(e.dead)continue;WA_LOADING++;
-  e.img.onload=()=>{WA_LOADING--;e.ok=1;WA_STATS.loads++;waPump()};e.img.onerror=()=>{WA_LOADING--;e.err=1;WA_STATS.errs++;waPump()};
-  e.img.decoding='async';e.img.src='assets/wallart/'+e.pc.f+'?v='+VERSION}}
-function waEvict(){if(WA_IMG.size<=WA_CACHE)return;const live=new Set();const R=waCurRoom();if(R&&R.art)for(const a of R.art)if(a.wa!=null)live.add(WA_PIECES[a.wa].id);
- const ents=[...WA_IMG.values()].filter(e=>!live.has(e.pc.id)&&!(WA_LOADING&&!e.ok&&!e.err)).sort((a,b)=>a.last-b.last);
- while(WA_IMG.size>WA_CACHE&&ents.length){const e=ents.shift();e.dead=1;try{e.img.onload=e.img.onerror=null;e.img.src=''}catch(_){}WA_IMG.delete(e.pc.id);WA_STATS.evict++}}
-function waImg(pc){let e=WA_IMG.get(pc.id);if(!e){e={pc,img:new Image(),ok:0,err:0,last:0};WA_IMG.set(pc.id,e);WA_QUEUE.push(e);waPump();waEvict()}e.last=performance.now();return e}
-function waCurRoom(){if(GS.run&&GS.run.room&&(GS.mode=='play'||GS.mode=='pause'||GS.mode=='perk'||GS.mode=='over'))return GS.run.room;if(GS.hub&&GS.hub.room)return GS.hub.room;return null}
-function waCurP(){if(GS.run&&GS.run.P&&GS.mode=='play')return GS.run.P;if(GS.hub&&GS.hub.P&&GS.mode=='hub')return GS.hub.P;return null}
-// ---------- placement ----------
-function waBounds(R){if(typeof v7Sized=='function'&&v7Sized(R)){const S=Rsz(R);return {pw:S.pw,ph:S.ph}}return {pw:RPW,ph:RPH}}
-function waDoorRects(R){const out=[];const D=Object.assign({},R.doors||{},R.secretDoors||{});
- for(const d in D)out.push(doorRect(d)); // classic door rects are always kept clear too
- if(typeof doorTiles=='function'){const B=waBounds(R);try{for(const t of doorTiles(R)){const cx=(t.x+1)*TILE+8,cy=(t.y+1)*TILE+8;
-   if(t.d=='n')out.push({x:cx-18,y:0,w:36,h:24});else if(t.d=='s')out.push({x:cx-18,y:B.ph-24,w:36,h:24});
-   else if(t.d=='w')out.push({x:0,y:cy-18,w:24,h:36});else out.push({x:B.pw-24,y:cy-18,w:24,h:36})}}catch(_){}}
- return out}
-function waFits(R,a,skip){const B=waBounds(R);if(a.x<1||a.y<0||a.x+a.w>B.pw-1||a.y+a.h>B.ph-2)return false;
- for(const d of waDoorRects(R))if(rectsHit(a,d,2))return false;
- if(typeof v7HitsSeam=='function'&&v7Sized(R)&&v7HitsSeam(R,a.x,a.y,a.w,a.h))return false;
- for(const o of R.art||[])if(o!==skip&&rectsHit(a,o,3))return false;
- if(R.feed){const fx=(R.feed.x+1)*TILE,fy=(R.feed.y+1)*TILE;if(rectsHit(a,{x:fx-4,y:fy-4,w:24,h:24},2))return false}
- return true}
-function waEnlarge(R,a){const s=Math.max(18,Math.min(24,Math.max(a.w,a.h)));const cx=a.x+a.w/2,cy=a.y+a.h/2;
- const side=a.wall=='w'||a.wall=='e';const t={x:Math.round(cx-s/2),y:Math.round(side?cy-s/2:Math.max(1,a.y)),w:s,h:s};
- if(!side&&t.y+t.h>26)t.y=Math.max(1,26-t.h);
- if(waFits(R,t,a)){a.x=t.x;a.y=t.y;a.w=t.w;a.h=t.h}}
-function waAddSlot(R,rng){const B=waBounds(R);for(let g=0;g<24;g++){const s=18+rng.int(5),x=8+rng.int(Math.max(1,B.pw-16-s)),y=2+rng.int(3);
-  const a={id:(typeof NFT_PIECES!='undefined'&&NFT_PIECES[0]?NFT_PIECES[0].id:'x'),x,y,w:s,h:s,wall:'n',frame:'iron',tilt:0,torn:0,flip:0,tint:null,anim:0};
-  if(waFits(R,a,null)){R.art=R.art||[];R.art.push(a);return a}}return null}
-function waPick(rng,used){for(let g=0;g<30;g++){const pool=WA_OWN.length>=3&&rng.chance(.3)?WA_OWN:WA_PIECES.map((_,i)=>i);const i=pool[rng.int(pool.length)];if(!used||!used.has(i)||g>25){used&&used.add(i);return i}}return 0}
-function waAssign(R,seed,used,hub){if(!R)return R;R.art=R.art||[];if(R._wa||R.art.some(a=>a.wa!=null)){R._wa=1;return R}R._wa=1;
- if(R.kind=='mirrorExit'||R.reflect&&!R.art.length)return R;
- const rng=RNG(hash(String(seed)+':wa10'));const want=hub?2+rng.int(2):1+rng.int(3);
- if(hub){// town: the north wall is all buildings, so feed screens hang on the side walls (no doors there)
-  const slots=rng.shuffle([[1,40,'w'],[1,70,'w'],[RPW-16,40,'e'],[RPW-16,70,'e']]).slice(0,want);const used=new Set();
-  for(const[x,y,wall] of slots)R.art.push({id:'wa-hub',x,y,w:15,h:15,wall,frame:'iron',tilt:0,torn:0,flip:0,tint:null,anim:0,wa:waPick(rng,used),wseed:rng.int(997),hubwa:1});
-  R._waPlain=null;return R}
- const nudge=a=>{if(waFits(R,a,a))return true;const o={x:a.x,y:a.y};for(const[dx,dy]of[[0,-4],[0,-8],[-6,0],[6,0],[0,-12],[-12,0],[12,0]]){a.x=o.x+dx;a.y=o.y+dy;if(waFits(R,a,a))return true}a.x=o.x;a.y=o.y;return false};
- const slots=rng.shuffle(R.art.filter(a=>a.wa==null).slice()).filter(nudge);
- while(slots.length<want){const s=waAddSlot(R,rng);if(!s)break;slots.push(s)}
- for(let k=0;k<Math.min(want,slots.length);k++){const a=slots[k];a.wa=waPick(rng,used);a.tilt=0;a.flip=0;a.torn=0;
-  a.wseed=rng.int(997);if(!hub)waEnlarge(R,a)}
- R._waPlain=null;return R}
-function waDecorate(F,seed,floor){if(!F||!F.rooms)return F;const used=new Set();for(const r of F.rooms){if(r.hidden)continue;waAssign(r,(r.seed||r.id)+':'+seed+':'+floor,used,0)}return F}
-{const _gf=genFloor;genFloor=function(seed,floor,pool,used){const F=_gf(seed,floor,pool,used);try{waDecorate(F,seed,floor)}catch(e){console.warn('wallart',e)}return F}}
-function waEnsure(R){if(!R||R._wa)return;const hub=GS.hub&&R===GS.hub.room;
- waAssign(R,hub?('hub:'+((SAVE.stats&&((SAVE.stats.kills|0)+(SAVE.stats.deaths|0)*7+(SAVE.stats.clears|0)*13))|0)+':'+WA_HUB_N):((R.seed||R.id||1)+':late'),null,hub)}
-{const _eh=enterHub;enterHub=function(){WA_HUB_N++;const r=_eh.apply(this,arguments);try{waEnsure(GS.hub&&GS.hub.room)}catch(e){}return r}}
-// ---------- drawing ----------
-function waNoise(x,y,w,h,s){bx.fillStyle='#14121a';bx.fillRect(x,y,w,h);const t=(GS.t>>1)+s;
- for(let i=0;i<10;i++){const r=hash(t*31+i)%1000;bx.fillStyle=i%3==0?'#2a2733':i%3==1?'#3a3446':'#1e1b26';bx.fillRect(x+(r%w),y+((r>>3)%h),1+(r%3),.6)}
- bx.fillStyle='rgba(0,240,255,.35)';bx.fillRect(x,y+((GS.t+s)%h),w,.5)}
-function waDrawPiece(a){const pc=WA_PIECES[a.wa];if(!pc)return;const e=waImg(pc),hi=fxHi(),s=a.wseed||0;
- const x=a.x,y=a.y,w=a.w,h=a.h,own=!!pc.own,rim=own?'#ffd400':'#c8862a';
- // glitch frame: ink bezel, rim, RGB split edges, burnt corner bolts
- bx.fillStyle='#0b0a0f';bx.fillRect(x-2.5,y-2.5,w+5,h+5);
- bx.fillStyle=rim;bx.fillRect(x-2,y-2,w+4,.75);bx.fillRect(x-2,y+h+1.25,w+4,.75);bx.fillRect(x-2,y-2,.75,h+4);bx.fillRect(x+w+1.25,y-2,.75,h+4);
- const jit=hi&&((GS.t+s*7)%150)<5?1:0;
- bx.fillStyle='#ff2bd6';bx.fillRect(x-2.75-jit*.6,y-1,.5,h*.6);bx.fillRect(x+w*.3,y-2.75,w*.5,.5);
- bx.fillStyle='#00f0ff';bx.fillRect(x+w+2.25+jit*.6,y+h*.35,.5,h*.6);bx.fillRect(x+w*.1,y+h+2.25,w*.45,.5);
- bx.fillStyle='#8a5a12';bx.fillRect(x-2,y-2,1.5,1.5);bx.fillRect(x+w+.5,y-2,1.5,1.5);bx.fillRect(x-2,y+h+.5,1.5,1.5);bx.fillRect(x+w+.5,y+h+.5,1.5,1.5);
- // screen
- bx.save();bx.beginPath();bx.rect(x,y,w,h);bx.clip();
- if(e.ok&&e.img.naturalWidth){const n=Math.max(1,pc.n|0);let f=0;
-  if(n>1&&WA_ANIM_N<WA_MAX_ANIM){const ms=hi?Math.max(40,pc.ms):Math.max(WA_LOW_MS,pc.ms);f=((performance.now()/ms)+s)%n|0;WA_ANIM_N++;WA_STATS.anim++;if(!hi)WA_STATS.lowAnim=(WA_STATS.lowAnim||0)+1}else WA_STATS.static++;
-  const sm=bx.imageSmoothingEnabled;bx.imageSmoothingEnabled=true;
-  bx.drawImage(e.img,f*WA_CELL,0,WA_CELL,WA_CELL,x,y,w,h);
-  if(jit){const by=y+((s*13+GS.t)%Math.max(1,h-3));bx.drawImage(e.img,f*WA_CELL,(by-y)/h*WA_CELL,WA_CELL,3/h*WA_CELL,x+1.5,by,w,3)}
-  bx.imageSmoothingEnabled=sm}
- else waNoise(x,y,w,h,s);
- if(hi){bx.fillStyle='rgba(11,10,15,.18)';for(let yy=y+((GS.t>>2)&1)*.5;yy<y+h;yy+=1.5)bx.fillRect(x,yy,w,.4)}
- bx.restore();
- // LIVE dot
- if(!hi||((GS.t+s)>>4)%2){bx.fillStyle='#ff2045';bx.fillRect(x+w-2.5,y+1,1.5,1.5)}
- WA_STATS.drawn++}
-{const _dwa=drawWallArt;drawWallArt=function(R){if(!R)return _dwa(R);try{waEnsure(R)}catch(e){}
- const all=R.art||[];if(!all.some(a=>a.wa!=null))return _dwa(R);
- if(!R._waPlain||R._waPlainSrc!==all||R._waPlainN!==all.length){R._waPlain=all.filter(a=>a.wa==null);R._waPlainSrc=all;R._waPlainN=all.length}
- R.art=R._waPlain;try{_dwa(R)}finally{R.art=all}
- for(const a of all)if(a.wa!=null&&!a.hubwa)waDrawPiece(a);
- bx.globalAlpha=1;bx.globalCompositeOperation='source-over'}}
-// town: the live drawHub (70-render) never calls drawWallArt, so draw the hub's feed screens on top of it
-{const _dh=drawHub;drawHub=function(){_dh();const H=GS.hub;if(!H||!H.room)return;try{waEnsure(H.room)}catch(e){}
- bx.save();bx.translate(ROOMX,ROOMY);for(const a of H.room.art||[])if(a.hubwa&&a.wa!=null)waDrawPiece(a);bx.restore();bx.globalAlpha=1;bx.globalCompositeOperation='source-over'}}
-// ---------- caption when the player walks near ----------
-let WA_NEAR_A=null;
-function waRectDist(P,a){const dx=Math.max(a.x-P.x,0,P.x-(a.x+a.w)),dy=Math.max(a.y-P.y,0,P.y-(a.y+a.h));return Math.hypot(dx,dy)}
-function waNearest(){const P=waCurP(),R=waCurRoom();if(!P||!R||!R.art)return null;let best=null,bd=1e9;
- for(const a of R.art){if(a.wa==null)continue;const d=waRectDist(P,a);if(d<bd){bd=d;best=a}}return bd<=WA_NEAR?best:null}
-function waCredit(pc){return pc.own?'ART BY COTY LAKE':(pc.art?'BY '+pc.art+' \u00b7 ':'')+'USED WITH THE ARTIST\u2019S PERMISSION'}
-function waCaptionTick(){const el=$('waCap');if(!el)return;const a=(GS.slide||GS.paused)?null:waNearest();
- if(a===WA_NEAR_A)return;WA_NEAR_A=a;if(!a){el.classList.remove('show');return}
- const pc=WA_PIECES[a.wa];el.querySelector('b').textContent=pc.name;el.querySelector('span').textContent=pc.col+' \u00b7 '+waCredit(pc);el.classList.toggle('own',!!pc.own);el.classList.add('show')}
-{const _fr=frame;frame=function(t){WA_ANIM_N=0;_fr(t);try{waCaptionTick()}catch(e){}}}
-// ---------- credits list ----------
-function waBuildCredits(){const L=$('waList');if(!L||L.dataset.built)return;L.dataset.built='1';
- const own=WA_PIECES.filter(p=>p.own),oth=WA_PIECES.filter(p=>!p.own);
- const head=document.createElement('p');head.className='waSum';head.textContent=WA_PIECES.length+' PIECES ON THE WALLS \u00b7 '+own.length+' BY COTY LAKE \u00b7 '+oth.length+' FROM '+new Set(oth.map(p=>p.col)).size+' COLLECTIONS, USED WITH EACH ARTIST\u2019S PERMISSION';L.appendChild(head);
- const sec=(title,list)=>{const h=document.createElement('h3');h.textContent=title;L.appendChild(h);
-  const groups=new Map();for(const p of list){if(!groups.has(p.col))groups.set(p.col,[]);groups.get(p.col).push(p)}
-  for(const[col,ps] of groups){const d=document.createElement('div');d.className='waRow';d.dataset.n=ps.length;
-   const c=document.createElement('b');c.textContent=col+(ps[0].own?'  \u2014 ART BY COTY LAKE':'');d.appendChild(c);
-   const s=document.createElement('span');s.textContent=ps.map(p=>p.name+(p.art?' (by '+p.art+')':'')).join(' \u00b7 ');d.appendChild(s);
-   for(const p of ps){const i=document.createElement('i');i.className='waItem';i.dataset.id=p.id;i.hidden=true;i.textContent=p.name+' | '+p.col+' | '+p.by;d.appendChild(i)}
-   L.appendChild(d)}};
- sec('ART BY COTY LAKE',own);sec('GUEST ARTISTS \u00b7 BY COLLECTION',oth)}
-function showWallArt(){waBuildCredits();const el=$('waCredits');if(!el)return;el.classList.add('show');GS.waOpen=1;const L=$('waList');if(L)L.scrollTop=0}
-function hideWallArt(){const el=$('waCredits');if(el)el.classList.remove('show');GS.waOpen=0}
-(function waBindUI(){const add=(parent,id,label,before)=>{const p=$(parent);if(!p||$(id))return;const b=document.createElement('button');b.className='btn alt';b.id=id;b.textContent=label;
-  b.onclick=e=>{e.stopPropagation();showWallArt()};if(before&&$(before)&&$(before).parentNode)$(before).parentNode.insertBefore(b,$(before));else p.appendChild(b)};
- const tb=$('bSetT');if(tb&&!$('bCredT')){const b=document.createElement('button');b.className='btn alt';b.id='bCredT';b.textContent='CREDITS';b.onclick=e=>{e.stopPropagation();showWallArt()};tb.parentNode.insertBefore(b,tb)}
- add('pause','bWallPause','WALL ART','bQuit');add('settings','bWallSet','WALL ART','bSetClose');
- const c=$('bWaClose');if(c)c.onclick=e=>{e.stopPropagation();hideWallArt()};
- addEventListener('keydown',e=>{if(GS.waOpen&&(e.key=='Escape'||e.key=='Enter')){e.stopImmediatePropagation();e.preventDefault();hideWallArt()}},{capture:true});
- if(typeof armTouchClicks=='function')armTouchClicks()})();
-Object.assign(window.CR,{WA_PIECES,WA_EXCLUDED_N,WA_STATS,WA_MAX_ANIM,waAssign,waDecorate,waEnsure,waNearest,waDoorRects,waFits,waImg,
- waCache:()=>[...WA_IMG.values()].map(e=>({id:e.pc.id,ok:e.ok,err:e.err})),waLoading:()=>WA_LOADING,waQueue:()=>WA_QUEUE.length,
- showWallArt,hideWallArt,waAnimLast:()=>WA_ANIM_N,waCredit,enterHub,genFloor});
 
 // ---- v0.10.16 big-room collision fix: multi-cell rooms (2x1, 1x2, 2x2, L shapes) build their solid grid + prop map at the room's real width ----
 // Before: buildDyn wrote a 13x7 grid (stride 13) that v7SolidAt read with stride gw, so big rooms had invisible walls, walk-through rocks/furniture,
